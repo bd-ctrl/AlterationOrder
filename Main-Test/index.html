@@ -1869,6 +1869,9 @@
   .rd-sub{font-family:'Prompt',sans-serif;font-size:13px;color:var(--t2);line-height:1.5}
   .rd-acts{display:flex;justify-content:flex-end}
   .rd-go{height:34px;padding:0 16px;border-radius:999px;border:none;background:var(--gold);color:var(--ink);font-family:'Prompt',sans-serif;font-weight:600;font-size:13.5px;cursor:pointer}
+  /* [radraft-2] ชื่อพนักงานมุมขวาบนของการ์ดร่าง */
+  .hist-row .hist-top .draft-staff{margin-left:auto;flex:0 1 auto;max-width:45%;font-family:'Prompt',sans-serif;font-size:12.5px;font-weight:600;color:var(--goldink);background:rgba(201,162,75,.14);border-radius:999px;padding:2px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.6}
+  .hist-row .hist-top .draft-staff + .draft-del,.hist-row .hist-top .draft-staff + .rd-del{margin-left:0}
 </style>
 <script>
 /* ===== [ใหม่ 2026-10-19 ตามที่ขอ] Suitcube Loader (ตัวสร้างลูกบาศก์รอโหลด · คู่กับ CSS .sc-loader) — ต้นฉบับ suitcube-loader.js ปรับ: เพิ่ม decor (ไม่ประกาศ role=status ซ้ำเมื่อมีข้อความ "กำลัง…" อยู่ข้างๆ) + inline (.sc-inl)
@@ -6182,7 +6185,7 @@
   // [ใหม่ตามที่ขอ] เลขเวอร์ชันของหน้านี้ — ต้องเปลี่ยนทุกครั้งที่ deploy ใหม่ (รูปแบบ YYYY-MM-DD-ครั้งที่ในวันนั้น)
   // ระบบจะดึงไฟล์ index.html จากเซิร์ฟเวอร์มาเทียบเลขนี้ทุก 2 ชม. + ทุกครั้งที่พนักงานสลับกลับมาที่แท็บ ถ้าไม่ตรง = เด้งแถบเตือนให้รีเฟรช
   // (แก้ปัญหาที่พนักงานเปิดแท็บค้างไว้หลายวัน รันโค้ดเวอร์ชันเก่าโดยไม่รู้ตัว หลัง deploy)
-  const APP_VERSION = '2026-12-01-1-voice-35-qr-1-numpad-5-belt-1-radraft-1';
+  const APP_VERSION = '2026-12-01-1-voice-35-qr-1-numpad-5-belt-1-radraft-2';
   // [ใหม่ 2026-10-16 ตามที่ขอ] คำที่ช่องติ๊ก "ใช้ช่างหน้าร้าน" เติมลงหมายเหตุกางเกง · หมายเหตุมีคำนี้ + สาขาที่ซื้อ KK + กางเกง = ใบสรุปของชิ้นนั้นเป็น 4×6 นิ้ว (shouldUseReceipt4x6)
   const SHOP_TAILOR_WORD='ใช้ช่างหน้าร้าน';
 
@@ -8180,8 +8183,9 @@
       // [แก้ตามที่ขอ] .hist-row ไม่มีสไตล์การ์ดของตัวเองแล้ว (ย้ายไปที่ .hist-ordercard) — ร่างก็ต้องห่อด้วย .hist-ordercard เหมือนกัน
       return '<div class="hist-row draft-row" data-id="'+escapeHtml(d.id)+'"><div class="hist-ordercard">'
         + '<div class="hist-top"><div class="draft-title">'+escapeHtml(draftTitle(d, all))+'</div>'
+        + (d.staff?'<span class="draft-staff" title="พนักงานขาย">'+escapeHtml(d.staff)+'</span>':'')   // [radraft-2] ชื่อพนักงานมุมขวาบน
         + '<button class="draft-del" data-id="'+escapeHtml(d.id)+'" title="ลบร่างนี้">&times;</button></div>'
-        + '<div class="created">บันทึกเมื่อ '+when+' น.'+(d.staff?(' · '+escapeHtml(d.staff)):'')+(d.localOnly&&branch?' · <span class="draft-local">ในเครื่องนี้ ยังไม่ซิงก์</span>':'')+(d.state&&d.state.__auto?' <span class="draft-auto">บันทึกอัตโนมัติ</span>':'')+'</div>'
+        + '<div class="created">บันทึกเมื่อ '+when+' น.'+(d.localOnly&&branch?' · <span class="draft-local">ในเครื่องนี้ ยังไม่ซิงก์</span>':'')+(d.state&&d.state.__auto?' <span class="draft-auto">บันทึกอัตโนมัติ</span>':'')+'</div>'
         + '</div></div>';
     }).join('');
   }
@@ -9041,9 +9045,10 @@
       const card=e=>{ const x=e.state;
         return '<div class="hist-row rd-row" data-rd-card="'+esc(e.id)+'"><div class="hist-ordercard">'
           + '<div class="hist-top"><div class="draft-title"><span class="nw">'+esc(/^P#/.test(String(x.code))?x.code:'P# '+x.code)+'</span> · '+esc(typeShort(x.type))+' <span class="rd-badge">นำกลับมาแก้ ครั้งที่ '+esc(x.n)+'</span></div>'
+          + ((e.staff||x.inspector)?'<span class="draft-staff" title="พนักงาน">'+esc(e.staff||x.inspector)+'</span>':'')   // [radraft-2]
           + '<button type="button" class="rd-del" data-rd-del="'+esc(e.id)+'" title="ลบร่างนี้">&times;</button></div>'
           + '<div class="rd-sub">'+(x.billNo?'บิลเดิม '+esc(x.billNo)+' · ':'')+esc(x.cust||'—')+' · '+esc(rdWhat(x))+'</div>'
-          + '<div class="created">บันทึกล่าสุด '+rdWhen(e.savedAt)+' น.'+(e.staff?' · '+esc(e.staff):'')+(e.local&&!e.srv?' · <span class="draft-local">ในเครื่องนี้ ยังไม่ซิงก์</span>':'')+'</div>'
+          + '<div class="created">บันทึกล่าสุด '+rdWhen(e.savedAt)+' น.'+(e.local&&!e.srv?' · <span class="draft-local">ในเครื่องนี้ ยังไม่ซิงก์</span>':'')+'</div>'
           + '<div class="rd-acts"><button type="button" class="rd-go" data-rd-go="'+esc(e.id)+'">ทำต่อ</button></div>'
           + '</div></div>'; };
       const html='<div class="draft-count-line rd-count">ร่างนำกลับมาแก้ '+(qq?'ที่ตรงกับ "'+esc(qq)+'" ':'')+list.length+' ร่าง</div>'+list.map(card).join('');
