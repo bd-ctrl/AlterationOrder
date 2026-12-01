@@ -1872,6 +1872,16 @@
   /* [radraft-2] ชื่อพนักงานมุมขวาบนของการ์ดร่าง */
   .hist-row .hist-top .draft-staff{margin-left:auto;flex:0 1 auto;max-width:45%;font-family:'Prompt',sans-serif;font-size:12.5px;font-weight:600;color:var(--goldink);background:rgba(201,162,75,.14);border-radius:999px;padding:2px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.6}
   .hist-row .hist-top .draft-staff + .draft-del,.hist-row .hist-top .draft-staff + .rd-del{margin-left:0}
+  /* [radraft-3] ปุ่มเพิ่มรูป (นำกลับมาแก้) = ปุ่มไอคอน 42px แบบฟอร์มลงบิล */
+  .ra2-ph{align-items:center}
+  .ra2-th.add,.histcard.ra2-on .ra2-th.add{width:42px;height:42px;border:1.5px solid #e5d5ad;border-radius:12px;background:#fff;gap:0}
+  .ra2-th.add svg{width:20px;height:20px}
+  /* [phone-1] ตัวเลือกไม่มีเบอร์ */
+  .nophone-chk{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:5px 12px;border:1.5px solid #e5d5ad;border-radius:999px;background:#fff;color:var(--goldink);font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;order:3}
+  .nophone-chk input{width:16px;height:16px;margin:0;accent-color:var(--goldink,#8a6a1f)}
+  .frow.nophone-on .nophone-chk{background:rgba(201,162,75,.16);border-color:var(--gold)}
+  .frow.nophone-on .mag{opacity:.25}
+  #custPhone.nophone{color:var(--t2)}
 </style>
 <script>
 /* ===== [ใหม่ 2026-10-19 ตามที่ขอ] Suitcube Loader (ตัวสร้างลูกบาศก์รอโหลด · คู่กับ CSS .sc-loader) — ต้นฉบับ suitcube-loader.js ปรับ: เพิ่ม decor (ไม่ประกาศ role=status ซ้ำเมื่อมีข้อความ "กำลัง…" อยู่ข้างๆ) + inline (.sc-inl)
@@ -5134,7 +5144,7 @@
 <li><b>ทิศ:</b> "เก็บ" หรือ "เข้า" คำเดียว = เก็บเข้า · "ขยาย" / "ปล่อย" = ขยายออก · พูดทิศไว้หน้าชื่อก็ได้ ("เก็บสะโพก 1")</li>
 <li><b>ชื่อสั้นที่ใช้ได้:</b> "ยาวแขน" · "ยาวหน้า" / "ยาวหลัง" (ความยาวเสื้อ) · "ยาวขา" · "ต้นขา" = โคนขา</li>
 <li><b>โคนขา:</b> พูดเลขอย่างเดียว = เก็บเข้า · พูด "ตลอดแนว" ตรงไหนของประโยคก็ได้ = ติ๊กช่องตลอดแนวให้ · พูด "โคนขาตลอดแนว" ไม่มีเลข = ติ๊กอย่างเดียว ใช้ค่าที่มีในช่อง</li>
-<li><b>ระดับความยาวขา:</b> พูด "no break" = NB · "half break" = HB · "full break" = FB (หรือพูดตัวย่อ "NB" "HB" "FB") = เลือกปุ่มให้ · เลือกได้อันเดียว ถ้าพูดหลายอัน ใช้อันที่พูดหลังสุด เช่น "half break เอ้ยไม่ใช่ full break" = FB · พูด "…break ไม่เอา" = เอาออก</li>
+<li><b>ระดับความยาวขา:</b> พูด "no break" = NB · "half break" = HB · "full break" = FB (หรือพูดตัวย่อ "NB" "HB" "FB") = เลือกปุ่มให้ · เลือกได้อันเดียว ถ้าพูดหลายอัน ใช้อันที่พูดหลังสุด เช่น "half break เอ้ยไม่ใช่ full break" = FB · พูด "…break ไม่เอา" = เอาออก · พูด "ความยาวขาเป็น half break" ก็ได้ (ความยาวขาไม่จำเป็นต้องเป็นตัวเลข)</li>
 </ul>
 
 <h4 class="hp-h hp-part">3. คำสั่งเสียง</h4>
@@ -5886,7 +5896,7 @@
             </div>
           </div>
         </div>
-        <div class="frow frow-big search" style="margin-top:6px"><span class="k">เบอร์โทรศัพท์ <span class="req">*</span></span><input id="custPhone" placeholder="กรอกเบอร์เพื่อค้นหาลูกค้าเก่า">
+        <div class="frow frow-big search" style="margin-top:6px"><span class="k">เบอร์โทรศัพท์ <span class="req">*</span></span><input id="custPhone" placeholder="กรอกเบอร์เพื่อค้นหาลูกค้าเก่า"><label class="nophone-chk" title="ลูกค้าไม่มีเบอร์ (เช่น ลูกค้าต่างชาติ) — ระบบส่งเบอร์เป็น - และต้องกรอกอีเมล"><input type="checkbox" id="custNoPhone"><span>ไม่มีเบอร์</span></label>
           <svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
           <div class="phone-suggest" id="phoneSuggest"></div>
         </div>
@@ -6185,7 +6195,7 @@
   // [ใหม่ตามที่ขอ] เลขเวอร์ชันของหน้านี้ — ต้องเปลี่ยนทุกครั้งที่ deploy ใหม่ (รูปแบบ YYYY-MM-DD-ครั้งที่ในวันนั้น)
   // ระบบจะดึงไฟล์ index.html จากเซิร์ฟเวอร์มาเทียบเลขนี้ทุก 2 ชม. + ทุกครั้งที่พนักงานสลับกลับมาที่แท็บ ถ้าไม่ตรง = เด้งแถบเตือนให้รีเฟรช
   // (แก้ปัญหาที่พนักงานเปิดแท็บค้างไว้หลายวัน รันโค้ดเวอร์ชันเก่าโดยไม่รู้ตัว หลัง deploy)
-  const APP_VERSION = '2026-12-01-1-voice-35-qr-1-numpad-5-belt-1-radraft-2';
+  const APP_VERSION = '2026-12-01-2-voice-36-qr-1-numpad-5-belt-1-radraft-3-phone-1';
   // [ใหม่ 2026-10-16 ตามที่ขอ] คำที่ช่องติ๊ก "ใช้ช่างหน้าร้าน" เติมลงหมายเหตุกางเกง · หมายเหตุมีคำนี้ + สาขาที่ซื้อ KK + กางเกง = ใบสรุปของชิ้นนั้นเป็น 4×6 นิ้ว (shouldUseReceipt4x6)
   const SHOP_TAILOR_WORD='ใช้ช่างหน้าร้าน';
 
@@ -7680,7 +7690,7 @@
     const setv=(id,v)=>{ const e=document.getElementById(id); if(e) e.value=v??''; };
     const bTop=document.getElementById('branchTop'); if(bTop && data['สาขา']){ bTop.value=data['สาขา']; updateSelectPlaceholderState(bTop); fitSelectWidth(bTop); notifyBranchTopChange(); }
     setv('staffInput', data['พนักงานขาย']);
-    setv('custPhone', data['เบอร์โทรศัพท์']); setv('custName', data['ชื่อ']); setv('custLastName', data['นามสกุล']); setv('custNick', data['ชื่อเล่น']); setv('custEmail', data['อีเมล']);
+    setv('custPhone', data['เบอร์โทรศัพท์']); if(window.__syncNoPhone) window.__syncNoPhone();   // [phone-1] setv('custName', data['ชื่อ']); setv('custLastName', data['นามสกุล']); setv('custNick', data['ชื่อเล่น']); setv('custEmail', data['อีเมล']);
     const genderIdx=['ชาย','หญิง','ไม่ระบุ'].indexOf(data['เพศ']); setToggleOnIndex(document,'#genderToggle', genderIdx>=0?genderIdx:2);
 
     const wrap=document.getElementById('productsWrap');
@@ -7791,7 +7801,7 @@
     const setv=(id,v)=>{ const e=document.getElementById(id); if(e) e.value=v??''; };
     if(state.branchTop){ const b=document.getElementById('branchTop'); if(b){ b.value=state.branchTop; updateSelectPlaceholderState(b); fitSelectWidth(b); notifyBranchTopChange(); } }
     setv('staffInput', state.staffInput);
-    setv('custPhone', state.custPhone); setv('custName', state.custName); setv('custLastName', state.custLastName); setv('custNick', state.custNick); setv('custEmail', state.custEmail);
+    setv('custPhone', state.custPhone); if(window.__syncNoPhone) window.__syncNoPhone();   // [phone-1] setv('custName', state.custName); setv('custLastName', state.custLastName); setv('custNick', state.custNick); setv('custEmail', state.custEmail);
     setToggleOnIndex(document,'#genderToggle', state.gender||0);
 
     const wrap=document.getElementById('productsWrap');
@@ -7848,7 +7858,8 @@
   function setOpenedDraft(o){ _openedDraft=o||null; try{ if(o) localStorage.setItem(CUR_DRAFT_KEY, JSON.stringify(o)); else localStorage.removeItem(CUR_DRAFT_KEY); }catch(e){} }
   const draftMulti=()=>wfeat('draftsMulti');   // Worker sh11+ — ลูกค้าเบอร์เดียวกันมีได้หลายร่าง (Worker เก่า = แบบเดิม 1 เบอร์ 1 ร่าง)
   const draftNoOf=d=>{ const n=Number(d&&d.state&&d.state.__draftNo); return n>0?n:0; };   // เลขร่างของลูกค้าคนนั้น (1, 2, 3…) เก็บใน state ไม่เลื่อนเมื่อร่างอื่นถูกลบ
-  const draftPhoneOf=d=>String((d&&d.state&&d.state.custPhone)||'').trim();
+  const phKey=v=>{ v=String(v||'').trim(); return v==='-'?'':v; };   // [phone-1] "-" = ไม่มีเบอร์ → ไม่ใช้จับคู่ร่าง
+  const draftPhoneOf=d=>phKey(d&&d.state&&d.state.custPhone);
   function nextDraftNo(phone){ if(!phone) return 0; let mx=0; mergedDrafts().forEach(d=>{ if(draftPhoneOf(d)===phone) mx=Math.max(mx, draftNoOf(d)||1); }); return mx+1; }
   // ชื่อที่แสดง: มีร่างลูกค้าเบอร์เดียวกันมากกว่า 1 อัน (หรือเลขร่าง ≥ 2) → "ชื่อ เลข · เบอร์" เช่น "กิตติ 2 · 0812345678" · ไม่งั้นเหมือนเดิม
   function draftTitle(d, all){
@@ -7889,7 +7900,7 @@
     if(_draftPushing.has(key)) return _draftPushing.get(key);
     const p=(async()=>{
       const st=d.state||{};
-      const j=await draftApi('/draft-save',{ id:d.srvId||undefined, branch:draftBranchOf(d), phone:String(st.custPhone||'').trim(), summary:d.summary||'', staff:d.staff||st.staffInput||'', state:st, multi:draftMulti()||undefined });
+      const j=await draftApi('/draft-save',{ id:d.srvId||undefined, branch:draftBranchOf(d), phone:phKey(st.custPhone), summary:d.summary||'', staff:d.staff||st.staffInput||'', state:st, multi:draftMulti()||undefined });
       const all=loadDrafts(), cur=all.find(x=>x.id===d.id);
       if(cur){ cur.srvId=j.id; cur.branch=draftBranchOf(d); if(cur.savedAt===d.savedAt) cur.synced=true; saveDrafts(all); }   // แก้ร่างต่อระหว่างรอ → ยังไม่นับว่าซิงก์ (รอบหน้าส่งเนื้อหาล่าสุดอีกครั้ง)
       return j;
@@ -7903,8 +7914,8 @@
     const state=collectFormState();
     const drafts=loadDrafts();
     const summary=(state.custName||'ไม่ระบุชื่อลูกค้า')+(state.custPhone?(' · '+state.custPhone):'');
-    const phone=String(state.custPhone||'').trim();
-    const existingIdx = phone ? drafts.findIndex(d=>String(d.state?.custPhone||'').trim()===phone) : -1;
+    const phone=phKey(state.custPhone);
+    const existingIdx = phone ? drafts.findIndex(d=>phKey(d.state?.custPhone)===phone) : -1;
     let draft;
     if(existingIdx!==-1){
       // อัปเดตร่างเดิมทับ เก็บ id เดิมไว้ (เผื่อมีที่อื่นอ้างอิง id นี้ค้างอยู่) แค่รีเฟรชเวลา+เนื้อหา แล้วย้ายขึ้นบนสุดในฐานะร่างล่าสุด
@@ -7930,7 +7941,7 @@
   async function saveDraftNowMulti(){
     const branch=draftBranchNow();
     const state=collectFormState();
-    const phone=String(state.custPhone||'').trim();
+    const phone=phKey(state.custPhone);
     const summary=(state.custName||'ไม่ระบุชื่อลูกค้า')+(phone?(' · '+phone):'');
     const od=_openedDraft;
     let overwrite=false;
@@ -7980,7 +7991,7 @@
         saveDrafts(loadDrafts().filter(x=>x.id!==d.id));        // เคยซิงก์แล้ว แต่บนเซิร์ฟเวอร์ไม่มีแล้ว (ลูกค้าถูกทำบิล/ลบจากเครื่องอื่น) → ไม่ส่งการแก้ที่ค้างอยู่ขึ้นไปใหม่ (กันร่างผีของลูกค้าที่จบงานไปแล้ว)
         continue;
       }
-      const ph=String(d.state?.custPhone||'').trim();
+      const ph=phKey(d.state?.custPhone);
       const sv=draftMulti() ? (d.srvId ? (serverList||[]).find(x=>x.id===d.srvId) : null) : (ph ? (serverList||[]).find(x=>x.phone===ph) : null);
       if(sv && sv.savedAt>d.savedAt){
         const all=loadDrafts(), cur=all.find(x=>x.id===d.id);
@@ -8036,7 +8047,7 @@
   function draftsAfterBillSaved(phone, branch){
     let job=Promise.resolve();
     try{
-      phone=String(phone||'').trim(); let od=_openedDraft; setOpenedDraft(null);
+      phone=phKey(phone); let od=_openedDraft; setOpenedDraft(null);
       if(draftMulti()){   // [2026-10-27-3] ลบเฉพาะร่างที่เปิด/บันทึกจากฟอร์มนี้ — ร่างอื่นของลูกค้าคนเดียวกัน (เช่น ชุดที่ 2 นัดรับคนละวัน) ยังอยู่
         if(od && od.phone && od.phone!==phone) od=null;
         if(od){
@@ -8055,7 +8066,7 @@
       // ร่างที่เปิดมาแก้ ลบเฉพาะเมื่อบิลที่บันทึกเป็นของลูกค้าคนเดียวกัน (เบอร์ตรงกัน) — กันกรณีเปิดร่างแล้วกดถังขยะล้างฟอร์มไปกรอกลูกค้าคนอื่น แล้วบันทึกบิลใหม่ ร่างของคนแรกถูกลบผิด
       if(od && od.phone && od.phone!==phone) od=null;
       const srvIds=new Set(), localIds=new Set();
-      loadDrafts().forEach(d=>{ const ph=String(d.state?.custPhone||'').trim(); if((phone && ph===phone) || (od && od.id && d.id===od.id)){ localIds.add(d.id); if(d.srvId) srvIds.add(d.srvId); } });
+      loadDrafts().forEach(d=>{ const ph=phKey(d.state?.custPhone); if((phone && ph===phone) || (od && od.id && d.id===od.id)){ localIds.add(d.id); if(d.srvId) srvIds.add(d.srvId); } });
       if(od && od.srvId) srvIds.add(od.srvId);
       if(localIds.size) saveDrafts(loadDrafts().filter(d=>!localIds.has(d.id)));
       DRAFT_SYNC.list=DRAFT_SYNC.list.filter(x=>!srvIds.has(x.id) && (!phone || x.phone!==phone));
@@ -8099,7 +8110,7 @@
       if(od && od.sig && od.sig===sig) return null;
       try{ await workerFeat(); }catch(e){}
       const multi=draftMulti(), branch=String(state.branchTop||draftBranchNow()||'').trim();
-      const phone=String(state.custPhone||'').trim();
+      const phone=phKey(state.custPhone);
       if(multi && !od && phone && branch && branch===draftBranchNow() && DRAFT_SYNC.ok!==true){ try{ const jl=await draftApi('/draft-list?branch='+encodeURIComponent(branch)); if(branch===draftBranchNow()){ DRAFT_SYNC.list=jl.drafts||[]; DRAFT_SYNC.ok=true; } }catch(e){} }   // เลขร่างนับร่างของเครื่องอื่นด้วย (เหมือนปุ่มบันทึกร่าง)
       const all=mergedDrafts();
       if(od){ const cur=all.find(d=>(od.id&&d.localId===od.id)||(od.srvId&&d.srvId===od.srvId)); if(cur && cur.state && draftSig(cur.state)===sig) return null; }
@@ -8738,7 +8749,7 @@
       const ph=(f&&f.photos)||[];
       return ph.map((p,i)=>'<div class="ra2-th"><img src="'+p.url+'" alt="รูปที่ '+(i+1)+'" data-ra2-pv="'+i+'"><button type="button" class="x" data-ra2-phdel="'+i+'" aria-label="ลบรูปที่ '+(i+1)+'">×</button></div>').join('')
         + (f&&f.phBusy?'<div class="ra2-th busy"><span class="ra2-spin"></span></div>':'')
-        + (ph.length+((f&&f.phBusy)||0)<phMax()?'<label class="ra2-th add" aria-label="เพิ่มรูป"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M9 5l1.5-2h3L15 5"/></svg><span>เพิ่มรูป</span><input type="file" accept="image/*" multiple hidden data-ra2-phin></label>':'')
+        + (ph.length+((f&&f.phBusy)||0)<phMax()?'<label class="ra2-th add" title="เพิ่มรูป" aria-label="เพิ่มรูป"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H5.5A2.5 2.5 0 0 0 3 6.5v11A2.5 2.5 0 0 0 5.5 20h13a2.5 2.5 0 0 0 2.5-2.5V11"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 17l-5-5-8 8"/><path d="M19 2v6M16 5h6"/></svg><input type="file" accept="image/*" multiple hidden data-ra2-phin></label>':'')
         + (f&&f.phMsg?'<div class="ra2-phmsg">'+esc(f.phMsg)+'</div>':'');
     }
     function paintPh(){ const w=view.querySelector('[data-ra2-ph]'); if(w&&S.form) w.innerHTML=phInner(S.form); rdSched(); }
@@ -8962,7 +8973,8 @@
       const body=view.querySelector('[data-ra2-body]'); if(!body) return;
       body.insertAdjacentHTML('beforebegin','<div class="ra2-dbox'+(red?' red':'')+'" data-ra2-dbox role="'+(red?'alert':'note')+'">'+html+'</div>');
     }
-    const rdBy=e=>'บันทึก'+rdWhen(e.savedAt)+(e.staff?' โดย '+esc(e.staff):'');
+    const rdWho=e=>String((e&&e.staff)||(e&&e.state&&e.state.inspector)||'').trim();   // [radraft-3] พนักงานขาย → ผู้ตรวจในร่าง
+    const rdBy=e=>'บันทึก'+rdWhen(e.savedAt)+' โดย '+(rdWho(e)?'<b>'+esc(rdWho(e))+'</b>':'— (ไม่ได้เลือกพนักงานขาย)');
     // เปิดฟอร์มแล้วเจอร่างของ P# นี้ → ถามก่อน (ระหว่างถาม ไม่เก็บอัตโนมัติ กันฟอร์มว่างเขียนทับร่าง)
     function rdOffer(e){
       const f=S.form; if(!f) return; RD.shown=e; const dn=+e.state.n;
@@ -9045,11 +9057,10 @@
       const card=e=>{ const x=e.state;
         return '<div class="hist-row rd-row" data-rd-card="'+esc(e.id)+'"><div class="hist-ordercard">'
           + '<div class="hist-top"><div class="draft-title"><span class="nw">'+esc(/^P#/.test(String(x.code))?x.code:'P# '+x.code)+'</span> · '+esc(typeShort(x.type))+' <span class="rd-badge">นำกลับมาแก้ ครั้งที่ '+esc(x.n)+'</span></div>'
-          + ((e.staff||x.inspector)?'<span class="draft-staff" title="พนักงาน">'+esc(e.staff||x.inspector)+'</span>':'')   // [radraft-2]
+          + '<span class="draft-staff" title="คนที่บันทึกร่าง">'+esc(rdWho(e)||'ไม่ระบุพนักงาน')+'</span>'   // [radraft-2/3]
           + '<button type="button" class="rd-del" data-rd-del="'+esc(e.id)+'" title="ลบร่างนี้">&times;</button></div>'
           + '<div class="rd-sub">'+(x.billNo?'บิลเดิม '+esc(x.billNo)+' · ':'')+esc(x.cust||'—')+' · '+esc(rdWhat(x))+'</div>'
           + '<div class="created">บันทึกล่าสุด '+rdWhen(e.savedAt)+' น.'+(e.local&&!e.srv?' · <span class="draft-local">ในเครื่องนี้ ยังไม่ซิงก์</span>':'')+'</div>'
-          + '<div class="rd-acts"><button type="button" class="rd-go" data-rd-go="'+esc(e.id)+'">ทำต่อ</button></div>'
           + '</div></div>'; };
       const html='<div class="draft-count-line rd-count">ร่างนำกลับมาแก้ '+(qq?'ที่ตรงกับ "'+esc(qq)+'" ':'')+list.length+' ร่าง</div>'+list.map(card).join('');
       const first=histList.querySelector(':scope>.draft-count-line,:scope>.hist-row');
@@ -9078,7 +9089,8 @@
       if(!del&&!row) return; ev.stopPropagation();
       if(del){ confirmDialog('ยืนยันการลบร่างที่เคยบันทึกไว้').then(ok=>{ if(!ok) return; rdDropIds([del.dataset.rdDel]); const si=document.getElementById('draftSearchInput'); renderDraftsList(si?si.value:''); }); return; }
       if(go&&go.disabled) return;
-      rdResume((go||row).dataset.rdGo||row.dataset.rdCard,go||row.querySelector('[data-rd-go]'));
+      if(row.dataset.opening) return; row.dataset.opening='1'; row.style.opacity='.55';
+      rdResume(row.dataset.rdCard,null).finally(()=>{ delete row.dataset.opening; row.style.opacity=''; });
     },true);
     histBtn.addEventListener('click',()=>{ setTimeout(()=>rdFetch(true),0); });
     function openForm(code,oid){
@@ -10257,7 +10269,7 @@
         const same=od && ((d.localId&&od.id===d.localId)||(d.srvId&&od.srvId===d.srvId));
         try{ if(!same) await autoDraftCurrentForm('open-draft'); }finally{ delete row.dataset.opening; }   // [2026-10-28-6] ฟอร์มปัจจุบันยังไม่ได้บันทึกร่าง → บันทึกให้ก่อนเปิดร่างนี้ทับ
         const d2=mergedDrafts().find(x=>x.id===row.dataset.id || (d.srvId&&x.srvId===d.srvId) || (d.localId&&x.localId===d.localId)) || d;
-        setOpenedDraft({ id:d2.localId||null, srvId:d2.srvId||null, phone:String(d2.state?.custPhone||'').trim(), no:draftNoOf(d2), name:String(d2.state?.custName||'').trim() });
+        setOpenedDraft({ id:d2.localId||null, srvId:d2.srvId||null, phone:phKey(d2.state?.custPhone), no:draftNoOf(d2), name:String(d2.state?.custName||'').trim() });
         if(_editingRecordId){ _editingRecordId=null; const sb=document.getElementById('submitBtn'); if(sb) sb.textContent='บันทึกข้อมูล'; const eb=document.getElementById('editorBanner'); if(eb) eb.classList.add('hidden'); }   // [2026-10-28-6 แก้บั๊ก] ร่างไม่ใช่บิลเก่า — เดิมเปิดร่างตอนอยู่โหมดแก้ไขบิล ปุ่มยังเป็น "บันทึกการแก้ไข" กดแล้วข้อมูลร่างไปทับบิลเก่า
         applyFormState(d2.state); histPop.classList.remove('show'); goTo(1);
         if(_openedDraft) setOpenedDraft(Object.assign({}, _openedDraft, { sig:draftSig(collectFormState()) }));
@@ -10407,7 +10419,8 @@
   // ทำให้ค้นหาใหม่ทับ + โชว์ป็อปอัปกลับมาเหมือนเดิมทันที เก็บเบอร์ล่าสุดที่เพิ่งค้นไว้ ถ้าเบอร์ไม่ได้เปลี่ยนจริงก็ข้ามการค้นซ้ำไปเลย
   let _lastSearchedPhone=null;
   if(ph) ph.addEventListener('change',()=>{
-    const p=ph.value.trim(); if(!p)return;
+    const p=ph.value.trim().replace(/\s+/g,''); if(!p)return;
+    if(p==='-'){ _lastSearchedPhone=p; if(phoneSuggest) phoneSuggest.classList.remove('show'); return; }   // [phone-1] ไม่มีเบอร์ = ไม่ค้นลูกค้าเก่า (มีหลายพันคนที่เบอร์ "-")
     if(p===_lastSearchedPhone) return;
     _lastSearchedPhone=p;
     const seq=++_phoneSearchSeq;
@@ -10972,21 +10985,35 @@
   // ── [2026-11-23 ตามที่ขอ] ช่องลูกค้า — เพดานจริงจาก Salesforce describe (GET /sf-field-limits · Worker sh18l · ตรวจ 23 พ.ย. 2569) ──
   //   Contact: FirstName 40 · LastName 80 · Nickname1__c 20 · Email 80 · MobilePhone/Phone 40 (Lark รับยาวกว่านี้ → ใช้เพดาน Salesforce ทั้ง 3 ที่)
   //   ที่อยู่จัดส่ง (Order.Messenger__c) 32,768 — ไม่ต้องกัน · Size เชิ้ต/กั๊ก 20 แต่หน้าเว็บจำกัด 3 อยู่แล้ว · หมายเหตุ 255 · SKU 15 · Size สูท 2 (กันแยกไว้แล้ว)
-  const CUST_LIMITS=[ {id:'custName',max:40,label:'ชื่อ'}, {id:'custLastName',max:80,label:'นามสกุล'}, {id:'custNick',max:20,label:'ชื่อเล่น'}, {id:'custEmail',max:80,label:'อีเมล'}, {id:'custPhone',max:10,label:'เบอร์โทรศัพท์'} ];
+  const CUST_LIMITS=[ {id:'custName',max:40,label:'ชื่อ'}, {id:'custLastName',max:80,label:'นามสกุล'}, {id:'custNick',max:20,label:'ชื่อเล่น'}, {id:'custEmail',max:80,label:'อีเมล'}, {id:'custPhone',max:20,label:'เบอร์โทรศัพท์'} ];
   // [2026-11-23 รอบ 2] อีเมลรูปแบบผิด → Salesforce ไม่รับ (Worker ตัดอีเมลทิ้งเงียบๆ = ลูกค้าไม่มีอีเมลใน Salesforce) → กันบันทึก · เบอร์ไม่ใช่ 9–10 หลัก → เตือนอย่างเดียว (เบอร์ต่างประเทศได้)
   const EMAIL_RE=/^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,63}$/;
   function custLimitProblems(){
     const out=CUST_LIMITS.map(c=>{ const el=document.getElementById(c.id), v=(el&&el.value||'').trim(); return v.length>c.max?{c,el,len:v.length,msg:c.label+'ยาว '+v.length+' ตัว — Salesforce รับได้ไม่เกิน '+c.max+' ตัว (เกิน '+(v.length-c.max)+')'}:null; }).filter(Boolean);
     const em=document.getElementById('custEmail'), ev=(em&&em.value||'').trim();
     const ph=document.getElementById('custPhone'), pv=(ph&&ph.value||'').trim();   // [2026-11-23] เบอร์ต้องเป็นตัวเลข 10 หลักพอดี
-    if(pv && !/^\d{10}$/.test(pv)) out.push({c:CUST_LIMITS.find(c=>c.id==='custPhone'),el:ph,len:pv.length,msg:'เบอร์โทรศัพท์ต้องเป็นตัวเลข 10 หลักพอดี — ตอนนี้ '+pv.length+' หลัก'});
+    { const cP=CUST_LIMITS.find(c=>c.id==='custPhone'), cE=CUST_LIMITS.find(c=>c.id==='custEmail'), pd=pv.replace(/\s+/g,'');   // [phone-1] เบอร์ไทย 0+9 หลัก · ต่างประเทศ + 8–15 หลัก · "-" = ไม่มีเบอร์ (ต้องมีอีเมล)
+      if(pv==='-'){ if(!ev) out.push({c:cE,el:em,len:0,msg:'ลูกค้าไม่มีเบอร์ — ต้องกรอกอีเมล (ใช้ติดต่อและหาลูกค้าเดิม)'}); }
+      else if(pd && pd[0]==='+'){ if(!/^\+\d{8,15}$/.test(pd)) out.push({c:cP,el:ph,len:pd.length,msg:'เบอร์ต่างประเทศต้องเป็น + ตามด้วยตัวเลข 8–15 หลัก — ตอนนี้ '+(pd.length-1)+' หลัก'}); }
+      else if(pd && !/^0\d{9}$/.test(pd)) out.push({c:cP,el:ph,len:pd.length,msg:pd[0]==='0'?('เบอร์ไทยต้องเป็นตัวเลข 10 หลัก — ตอนนี้ '+pd.length+' หลัก'):'เบอร์ต่างประเทศให้ใส่ + และรหัสประเทศข้างหน้า (เช่น +65…) · เบอร์ไทยขึ้นต้นด้วย 0'}); }
     if(ev && ev.length<=80 && !EMAIL_RE.test(ev)) out.push({c:CUST_LIMITS.find(c=>c.id==='custEmail'),el:em,len:ev.length,msg:'อีเมลรูปแบบไม่ถูกต้อง (เช่น name@gmail.com) — Salesforce ไม่รับ เว้นว่างได้ถ้าไม่มี'});
     return out;
   }
   function phoneSoftWarn(){ return ''; }   // [2026-11-23] ไม่ใช้แล้ว — เบอร์ไม่ครบ 10 หลักเป็นข้อผิดพลาด (custLimitProblems)
   // [2026-11-23 ตามที่ขอ "ใส่ได้แค่ 10 หลักเท่านั้น"] ช่องเบอร์รับเฉพาะตัวเลข ไม่เกิน 10 หลัก (ตัดตอนพิมพ์/วาง/โหลดจากร่าง-ลูกค้าเก่า)
-  (function(){ const el=document.getElementById('custPhone'); if(!el) return; el.setAttribute('inputmode','numeric'); el.setAttribute('maxlength','10');
-    const fix=()=>{ const v=String(el.value||''), c=v.replace(/[๐-๙]/g,ch=>String('๐๑๒๓๔๕๖๗๘๙'.indexOf(ch))).replace(/\D/g,'').slice(0,10); if(c!==v) el.value=c; };
+  // [phone-1] รับตัวเลข · + ตัวแรก (ต่างประเทศ) · เว้นวรรคในเบอร์ต่างประเทศ · "-" = ไม่มีเบอร์ (ติ๊กให้เอง) · ตัวอักษรไม่ได้
+  (function(){ const el=document.getElementById('custPhone'), cb=document.getElementById('custNoPhone'); if(!el) return; el.setAttribute('inputmode','tel'); el.setAttribute('maxlength','20');
+    const sync=()=>{ const on=String(el.value||'').trim()==='-'; if(cb&&cb.checked!==on) cb.checked=on; if(el.dataset.kp!=='1') el.readOnly=on; el.classList.toggle('nophone',on);
+      const row=el.closest('.frow'); if(row) row.classList.toggle('nophone-on',on);
+      const ek=document.getElementById('custEmail')?.closest('.frow')?.querySelector('.k'); if(ek){ let r=ek.querySelector('.req.np'); if(on&&!r){ ek.insertAdjacentHTML('beforeend',' <span class="req np">*</span>'); } else if(!on&&r) r.remove(); } };
+    window.__syncNoPhone=sync;
+    const fix=()=>{ const v=String(el.value||''); if(v.trim()==='-'||/^-+$/.test(v.trim())){ if(v!=='-') el.value='-'; sync(); return; }
+      let c=v.replace(/[๐-๙]/g,ch=>String('๐๑๒๓๔๕๖๗๘๙'.indexOf(ch))).replace(/[^\d+ ]/g,'').replace(/^\s+/,'');
+      const plus=c[0]==='+'; c=c.replace(/\+/g,'');
+      c=plus?('+'+c.replace(/^\s+/,'').replace(/\s{2,}/g,' ')).slice(0,20):c.replace(/\s+/g,'').slice(0,10);
+      if(c!==v) el.value=c; sync(); };
+    if(cb) cb.addEventListener('change',()=>{ el.value=cb.checked?'-':''; const sg=document.getElementById('phoneSuggest'); if(sg) sg.classList.remove('show');
+      el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); sync(); if(!cb.checked){ try{ el.focus(); }catch(e){} } });
     el.addEventListener('input',fix,true); el.addEventListener('change',fix,true); setInterval(fix,1500); })();
   function updateCustLimitWarn(){
     const bad=custLimitProblems();
@@ -12504,7 +12531,7 @@
     document.querySelectorAll('#productsWrap .product-block').forEach(normalizeAccessorySku);   // [แก้ 2026-10-06] Accessory อื่นๆ: SKU ไม่มีไซซ์ต่อท้าย
     const val=id=>document.getElementById(id)?.value?.trim()||'';
     const data={};
-    data['เบอร์โทรศัพท์']=val('custPhone');
+    data['เบอร์โทรศัพท์']=String(val('custPhone')||'').replace(/\s+/g,'');   // [phone-1] +65 9126 9962 → +6591269962
     data['ชื่อ']=val('custName');
     data['นามสกุล']=val('custLastName');
     // Lark Base เก็บ "ชื่อลูกค้า" เป็นชื่อเต็มช่องเดียวเหมือนเดิม (รวมชื่อ+นามสกุล) — ส่วน Salesforce ใช้ "ชื่อ"/"นามสกุล" แยกกันตรงๆ (ดู createOrder ฝั่ง Worker)
@@ -14038,7 +14065,7 @@
   // บันทึกแบบแยกบิล — ยิง /create-order ทีละบิลเรียงกัน (เลขบิลวิ่งต่อกันเอง) แล้วรวมรูปใบสรุปทุกบิลมาโชว์+แนบ
   async function doSplitSave(groups){
     submitBtn.disabled=true; scBusy(submitBtn,'กำลังบันทึก…');
-    const _draftPhone=(document.getElementById('custPhone')?.value||'').trim(), _draftBranch=draftBranchNow();   // [2026-10-06] จำไว้ก่อนล้างฟอร์ม ใช้ลบร่างของลูกค้าคนนี้เมื่อบันทึกครบทุกบิล
+    const _draftPhone=phKey(document.getElementById('custPhone')?.value), _draftBranch=draftBranchNow();   // [2026-10-06] จำไว้ก่อนล้างฟอร์ม ใช้ลบร่างของลูกค้าคนนี้เมื่อบันทึกครบทุกบิล
     const allImages=[]; const billNos=[]; const failures=[];
     // [ใหม่ตามที่ขอ] รหัสกลุ่มบิล — ผูกทุกบิลย่อยที่มาจากการแยกบิลครั้งนี้ไว้ด้วยกัน (คนละเลขที่บิล แต่รหัสกลุ่มเดียวกัน)
     // Worker ใช้รหัสนี้ตอน /confirm-order เพื่อเช็คว่ามีบิลพี่น้องยืนยันเข้า Salesforce ไปแล้วหรือยัง ถ้ามีให้ใช้ Order เดิมร่วมกัน ไม่สร้าง Order ใหม่ซ้ำ
@@ -14301,14 +14328,15 @@
     function unpad(){ if(padEl){ padEl.style.paddingBottom=padOld; padEl=null; } }
     function close(save){ if(!inp) return; if(save) commit(); inp.classList.remove('kp-on'); const el=inp; inp=null; sheet.classList.remove('show'); unpad(); try{ el.blur(); }catch(e){} }
     function open(el){
-      if(inp===el) return; if(inp) close(true);
+      if(inp===el) return; if(isPhone(el) && String(el.value||'').trim()==='-') return;   // [phone-1] ติ๊กไม่มีเบอร์อยู่ = ไม่เปิดแป้น
+      if(inp) close(true);
       if(!sheet.isConnected) document.body.appendChild(sheet);
       mark(el); inp=el; buf=el.value||''; fresh=true; el.classList.add('kp-on');
       mode=isSize(el)?'size':isPhone(el)?'phone':'num';
       if(mode==='size') sizeSetup(el); else chips.innerHTML='';
-      if(mode==='phone') buf=String(buf).replace(/\D/g,'');
+      if(mode==='phone') buf=String(buf).replace(/[^\d+]/g,'').replace(/(?!^)\+/g,'');   // [phone-1] คง + ตัวแรก
       sheet.querySelectorAll('.kp-grid .kp-fr').forEach(b=>b.classList.toggle('kp-hide', mode==='phone' || (mode==='size' && !(b.dataset.k==='½' && halfOk))));
-      sheet.querySelectorAll('.kp-grid [data-k="."]').forEach(b=>b.classList.toggle('kp-hide', mode==='phone'));
+      sheet.querySelectorAll('.kp-grid [data-k="."]').forEach(b=>{ b.classList.remove('kp-hide'); b.textContent=mode==='phone'?'+':'.'; });   // [phone-1] โหมดเบอร์ = ปุ่ม +
       const m=el.closest('.mitem'); lab.textContent=mode==='size'?'Size':mode==='phone'?'เบอร์โทรศัพท์':(m&&m.querySelector('.k')?.textContent||'').trim();
       show(); sheet.classList.add('show'); openedAt=performance.now();
       unpad(); padEl=scroller(el); padOld=padEl.style.paddingBottom; padEl.style.paddingBottom=(sheet.offsetHeight+24)+'px';   // ช่องแถวล่างสุดเลื่อนขึ้นพ้นแป้นได้
@@ -14321,7 +14349,8 @@
       const k=b.dataset.k;
       if(k==='ok'){ close(true); return; }
       if(mode==='size' && /^[A-Za-z]/.test(buf) && /^[0-9.]$/.test(k)){ buf=''; }   // เคยเลือกไซซ์ตัวอักษรไว้ แล้วกดตัวเลข = เริ่มใหม่
-      if(mode==='phone'){ if(/^[0-9]$/.test(k)){ if(fresh){ buf=''; fresh=false; } if(buf.length>=10) hint('เบอร์ใส่ได้ไม่เกิน 10 หลัก'); else buf+=k; } else if(k==='⌫'){ buf=fresh?'':buf.slice(0,-1); fresh=false; } else if(k==='ล้าง'){ buf=''; fresh=false; } show(); return; }
+      if(mode==='phone'){ if(/^[0-9]$/.test(k)){ if(fresh){ buf=''; fresh=false; } const intl=buf[0]==='+'; if(buf.replace(/\D/g,'').length>=(intl?15:10)) hint(intl?'เบอร์ต่างประเทศได้ไม่เกิน 15 หลัก':'เบอร์ไทยใส่ได้ 10 หลัก (ต่างประเทศกด + ก่อน)'); else buf+=k; }
+        else if(k==='.'){ if(fresh){ buf=''; fresh=false; } if(buf==='') buf='+'; else hint('+ ใส่ได้เฉพาะตัวแรก'); }   /* [phone-1] ปุ่ม + */ else if(k==='⌫'){ buf=fresh?'':buf.slice(0,-1); fresh=false; } else if(k==='ล้าง'){ buf=''; fresh=false; } show(); return; }
       if(mode==='size' && /^[0-9]$/.test(k)){ if(fresh){ buf=''; fresh=false; } if(buf.length>=sizeMax) hint('Size ใส่ได้ไม่เกิน '+sizeMax+' หลัก'); else buf+=k; show(); return; }
       if(mode==='size' && k==='.'){ if(!halfOk){ hint('Size ประเภทนี้ไม่มีทศนิยม'); show(); return; } if(fresh||buf===''){ hint('ใส่ตัวเลขก่อน เช่น 29.5'); show(); return; } if(buf.indexOf('.')<0) buf+='.'; fresh=false; show(); return; }
       if(mode==='size' && buf.indexOf('.')>=0 && /^[0-9]$/.test(k)){ if(buf.endsWith('.') && k==='5') buf+='5'; else hint('Size ทศนิยมได้แค่ .5'); show(); return; }
@@ -14387,9 +14416,12 @@
       t=t.replace(/\[[^\]]*\]|\([^)]*\)/g,' ').replace(/(\d),(\d)/g,'$1.$2');
       VFIX.forEach(f=>{ t=t.replace(f[0],f[1]); });
       // [voice-35 ตามที่ขอ] ระดับความยาวขา: no break = NB · half break = HB · full break = FB (อังกฤษ / ไทยตามเสียง / ตัวย่อไทย)
-      t=t.replace(/no\s*-?\s*brea?ke?s?|โน\s*-?\s*เบร(?:ก|ค)(?:์)?|เอ็?นบี|เอ็?น\s+บี/gi,' NB ')
-         .replace(/half\s*-?\s*brea?ke?s?|ฮา(?:ล์|ร์|ล)?ฟ\s*-?\s*เบร(?:ก|ค)(?:์)?|เอ[ชซ]บี|เฮชบี|เอ็ชบี|เอช\s+บี/gi,' HB ')
-         .replace(/full\s*-?\s*brea?ke?s?|ฟ(?:ูล|ลู|ูล์)\s*-?\s*เบร(?:ก|ค)(?:์)?|เอ็?ฟบี|เอฟ\s+บี/gi,' FB ');
+      { const BR='(?:brea?ke?s?|brake?s?|เบร(?:ก|ค|ด)(?:์)?)', HF='(?:half|haf|haft|hal|ฮา(?:ล์|ร์|ล)?ฟ|แฮ(?:ล์)?ฟ|ฮัฟ|ฮาร์ท)', FL='(?:full|ful|fool|ฟ(?:ูล|ลู|ูล์|ุล))', NO='(?:no|know|โน|โนว์)';
+        t=t.replace(new RegExp(NO+'\\s*-?\\s*'+BR+'|เอ็?นบี|เอ็?น\\s+บี','gi'),' NB ')
+           .replace(new RegExp(HF+'\\s*-?\\s*'+BR+'|เอ[ชซ]บี|เฮชบี|เอ็ชบี|เอช\\s+บี','gi'),' HB ')
+           .replace(new RegExp(FL+'\\s*-?\\s*'+BR+'|เอ็?ฟบี|เอฟ\\s+บี','gi'),' FB ');
+        // [voice-36 ตามที่ขอ] "ความยาวขา(เป็น/คือ) ฮาฟ / ฟูล / โน" ไม่มีคำ break ต่อท้าย = ระดับความยาวขา (ไม่ต้องเป็นตัวเลขเท่านั้น)
+        t=t.replace(new RegExp('(ยาวขา\\s*(?:เป็น|คือ|ระดับ|แบบ)?\\s*)('+HF+'|'+FL+'|'+NO+')(?![a-zA-Z\u0E00-\u0E7F])','gi'),(m,a,w)=>a+' '+(new RegExp('^'+HF+'$','i').test(w)?'HB':new RegExp('^'+FL+'$','i').test(w)?'FB':'NB')+' '); }
       t=t.replace(/(^|[^ห])นึ่?ง/g,'$1หนึ่ง').replace(/นิ้วเดียว/g,'หนึ่งนิ้ว');   // [voice-22] iPad เขียนตามเสียงพูด: "นิ้วนึง" = 1 นิ้ว · "นิ้วเดียว" = 1 นิ้ว
       t=t.replace(/(หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|ยี่)?สิบ(เอ็ด|หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า)?/g,(m,a,b)=>' '+((a?DIG[a]:1)*10+(b?DIG[b]:0))+' ');
       t=t.replace(/ศูนย์|หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า/g,m=>' '+DIG[m]+' ');
@@ -14537,6 +14569,7 @@
       if(/กางเกง/.test(type)){ const L=t.toUpperCase(); let mm; const re=/(?:^|[^A-Z])(FB|NB|HB)(?=$|[^A-Z])/g;
         while((mm=re.exec(L))) legLevel=mm[1];   // [voice-35] พูดหลายระดับ = ใช้คำหลังสุด ("half break เอ้ยไม่ใช่ full break" = FB)
         if(legLevel) legDrop=''; }
+      if(legLevel||legDrop){ const wi=warn.indexOf('ความยาวขา ไม่ได้ยินตัวเลข'); if(wi>=0) warn.splice(wi,1); }   // [voice-36] พูดระดับแทนตัวเลข = ไม่เตือน
       if((legLevel||legDrop) && !hits.length && warn.length===1 && /ไม่เจอชื่อสัดส่วน/.test(warn[0])) warn.length=0;
       return {out,warn,pending,over,text:t,cancelAll,dropPrev,legLevel,legDrop,alongOnly};
     }
