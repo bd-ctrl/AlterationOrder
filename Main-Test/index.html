@@ -24,6 +24,14 @@
     if(url.indexOf('/repeat-alteration-product')>=0&&url.indexOf('999999')>=0) return J({success:true,product:{id:'a04DEMO0000000001',code:'P# 999999',type:'เสื้อสูท (สำเร็จรูป)',sku:'DEMO-J',size:'46',custName:'ลูกค้าตัวอย่าง',custPhone:''},billNo:'DEMO0001',status:'ตรวจสอบสินค้าที่สาขา',slot:1,nextRound:2,larkRecordId:'',pending:[],pendingKnown:true,blocked:null});
     if(url.indexOf('/repeat-alteration-inspectors')>=0) return J({success:true,names:['Demo Inspector']});
     if(url.indexOf('/repeat-alteration-defect')>=0) return J({success:true,larkRecordId:'demo',created:true,alreadyDefect:false,billNo:'DEMO0001 (ตัวอย่าง · ไม่ได้บันทึกจริง)',orderName:'O# ตัวอย่าง',productName:'P# 999999',sfF93:'งานเสียคืนสต๊อก',sfOk:true});
+    /* [ra-draft-1] ร่างนำกลับมาแก้ (สาขา RA:… / รหัส ra:…) จำลองตาราง "ร่างบิล" ไว้ในเครื่อง — ลองลูปบันทึกร่าง/ทำต่อ/ลบได้ครบบนหน้าทดสอบ */
+    if(url.indexOf('/draft-')>=0){ try{
+      var DK='ra_draft_mock_v1', db=JSON.parse(localStorage.getItem(DK)||'{}'), bd=(init&&init.body)?JSON.parse(init.body):{};
+      if(url.indexOf('/draft-list')>=0){ var br=decodeURIComponent((url.split('branch=')[1]||'').split('&')[0]);
+        if(br.indexOf('RA:')===0) return J({success:true,branch:br,drafts:Object.keys(db).map(function(k){ return db[k]; }).filter(function(d){ return d.branch===br&&Date.now()-d.savedAt<7*864e5; }).sort(function(a,b){ return b.savedAt-a.savedAt; })}); }
+      else if(url.indexOf('/draft-save')>=0&&String(bd.branch||'').indexOf('RA:')===0){ var now=Date.now(); db[bd.id]={id:bd.id,branch:bd.branch,summary:bd.summary||'',phone:'',staff:bd.staff||'',savedAt:now,state:bd.state}; localStorage.setItem(DK,JSON.stringify(db)); return J({success:true,id:bd.id,created:true,savedAt:now}); }
+      else if(url.indexOf('/draft-delete')>=0&&String(bd.id||'').indexOf('ra:')===0){ var had=db[bd.id]?1:0; delete db[bd.id]; localStorage.setItem(DK,JSON.stringify(db)); return J({success:true,deleted:had}); }
+    }catch(e){} }
     if(init&&init.method&&init.method!=='GET') return J({success:false,code:'main_test',error:'หน้าทดสอบ — ไม่บันทึกข้อมูลจริง'});
     return J({success:true,list:[],orders:[],entries:[],items:[],skus:[],names:{},drafts:[],data:{}});
   };
@@ -1835,6 +1843,32 @@
   .voice-mode[hidden]{display:none}
   .voice-out .vplay-btn{height:34px;padding:0 14px;border-radius:999px;border:1.5px solid var(--gold,#c9a14a);background:#fff;color:var(--ink,#2b2620);font:inherit;font-size:13.5px;font-weight:500;cursor:pointer}
   #ra2View .ra2-sec .seclabel .voice-btn{margin-left:auto}
+  /* [ra-draft-1] บันทึกร่างฟอร์มนำกลับมาแก้ */
+  .ra2-dbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:0;height:46px;padding:0 16px;border:1.5px solid var(--goldink);border-radius:999px;background:#fff;color:var(--goldink);font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+  .ra2-dbtn:disabled{opacity:.6;cursor:default}
+  .histcard.ra2-on .ra2-dbtn{height:56px;padding:0 20px;font-size:16px}
+  html.ro-mode .ra2-dbtn{display:none !important}
+  .ra2-foot.rdf{flex-wrap:wrap;row-gap:4px}
+  .ra2-dst{flex:0 0 100%;order:-1;font-size:12px;font-weight:400;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+  @media (max-width:520px){ .ra2-dbtn .lg{display:none} .ra2-dbtn{padding:0 14px} }
+  .ra2-dst:empty{display:none}
+  .ra2-dst.bad{color:var(--red,#b5342a)}
+  .ra2-dbox{flex:0 0 auto;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.55;background:rgba(201,162,75,.12);border:1.5px dashed var(--gold);color:var(--ink)}
+  .ra2-dbox.red{background:#fbeceb;border:1.5px solid #e3b4ae;color:#8f2a21}
+  .ra2-dbox .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .ra2-dbox .acts button{height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--goldink);background:#fff;color:var(--goldink);font:inherit;font-weight:600;cursor:pointer}
+  .ra2-dbox .acts button.pri{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+  .ra2-dbox.red .acts button{border-color:#b5342a;color:#b5342a}
+  .ra2-dbox.red .acts button.pri{background:#b5342a;color:#fff}
+  .rd-tag,.rd-badge{display:inline-block;margin-left:6px;font-family:'Prompt',sans-serif;font-size:11.5px;font-weight:600;line-height:1.5;color:var(--goldink);background:rgba(201,162,75,.18);border-radius:999px;padding:1px 9px;white-space:nowrap;vertical-align:middle}
+  .rd-del{margin-left:auto;background:none;border:none;color:var(--t3);font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
+  .rd-del:hover{color:var(--red)}
+  .rd-row{cursor:pointer}
+  .rd-row:hover .hist-ordercard{background:var(--paper)}
+  .rd-row .hist-ordercard{border:1.5px dashed var(--gold)}
+  .rd-sub{font-family:'Prompt',sans-serif;font-size:13px;color:var(--t2);line-height:1.5}
+  .rd-acts{display:flex;justify-content:flex-end}
+  .rd-go{height:34px;padding:0 16px;border-radius:999px;border:none;background:var(--gold);color:var(--ink);font-family:'Prompt',sans-serif;font-weight:600;font-size:13.5px;cursor:pointer}
 </style>
 <script>
 /* ===== [ใหม่ 2026-10-19 ตามที่ขอ] Suitcube Loader (ตัวสร้างลูกบาศก์รอโหลด · คู่กับ CSS .sc-loader) — ต้นฉบับ suitcube-loader.js ปรับ: เพิ่ม decor (ไม่ประกาศ role=status ซ้ำเมื่อมีข้อความ "กำลัง…" อยู่ข้างๆ) + inline (.sc-inl)
@@ -5097,7 +5131,7 @@
 <li><b>ทิศ:</b> "เก็บ" หรือ "เข้า" คำเดียว = เก็บเข้า · "ขยาย" / "ปล่อย" = ขยายออก · พูดทิศไว้หน้าชื่อก็ได้ ("เก็บสะโพก 1")</li>
 <li><b>ชื่อสั้นที่ใช้ได้:</b> "ยาวแขน" · "ยาวหน้า" / "ยาวหลัง" (ความยาวเสื้อ) · "ยาวขา" · "ต้นขา" = โคนขา</li>
 <li><b>โคนขา:</b> พูดเลขอย่างเดียว = เก็บเข้า · พูด "ตลอดแนว" ตรงไหนของประโยคก็ได้ = ติ๊กช่องตลอดแนวให้ · พูด "โคนขาตลอดแนว" ไม่มีเลข = ติ๊กอย่างเดียว ใช้ค่าที่มีในช่อง</li>
-<li><b>ระดับความยาวขา:</b> พูด "FB" / "NB" / "HB" = เลือกปุ่มให้</li>
+<li><b>ระดับความยาวขา:</b> พูด "no break" = NB · "half break" = HB · "full break" = FB (หรือพูดตัวย่อ "NB" "HB" "FB") = เลือกปุ่มให้ · เลือกได้อันเดียว ถ้าพูดหลายอัน ใช้อันที่พูดหลังสุด เช่น "half break เอ้ยไม่ใช่ full break" = FB · พูด "…break ไม่เอา" = เอาออก</li>
 </ul>
 
 <h4 class="hp-h hp-part">3. คำสั่งเสียง</h4>
@@ -6148,7 +6182,7 @@
   // [ใหม่ตามที่ขอ] เลขเวอร์ชันของหน้านี้ — ต้องเปลี่ยนทุกครั้งที่ deploy ใหม่ (รูปแบบ YYYY-MM-DD-ครั้งที่ในวันนั้น)
   // ระบบจะดึงไฟล์ index.html จากเซิร์ฟเวอร์มาเทียบเลขนี้ทุก 2 ชม. + ทุกครั้งที่พนักงานสลับกลับมาที่แท็บ ถ้าไม่ตรง = เด้งแถบเตือนให้รีเฟรช
   // (แก้ปัญหาที่พนักงานเปิดแท็บค้างไว้หลายวัน รันโค้ดเวอร์ชันเก่าโดยไม่รู้ตัว หลัง deploy)
-  const APP_VERSION = '2026-11-27-23-voice-34c-qr-1-numpad-5-belt-1';
+  const APP_VERSION = '2026-12-01-1-voice-35-qr-1-numpad-5-belt-1-radraft-1';
   // [ใหม่ 2026-10-16 ตามที่ขอ] คำที่ช่องติ๊ก "ใช้ช่างหน้าร้าน" เติมลงหมายเหตุกางเกง · หมายเหตุมีคำนี้ + สาขาที่ซื้อ KK + กางเกง = ใบสรุปของชิ้นนั้นเป็น 4×6 นิ้ว (shouldUseReceipt4x6)
   const SHOP_TAILOR_WORD='ใช้ช่างหน้าร้าน';
 
@@ -7451,7 +7485,7 @@
     updateHistDateDisplay(histFromDate, document.getElementById('histFromDisplay'));
     updateHistDateDisplay(histToDate, document.getElementById('histToDisplay'));
     updateHistRangeSummary();
-    const dc=document.getElementById('draftCount'); if(dc) dc.textContent = loadDrafts().length ? ('('+loadDrafts().length+')') : '';
+    const dc=document.getElementById('draftCount'); if(dc){ const nn=loadDrafts().length+(window.__raDraftCount?window.__raDraftCount():0); dc.textContent = nn ? ('('+nn+')') : ''; }   // [ra-draft-1] รวมร่างนำกลับมาแก้
     // [แก้ตามที่ขอ] แท็บ default เปลี่ยนจาก "ประวัติ" เป็น "รายการที่นัดรับ" — ใช้ switchHistTab() ตัวเดียวกับตอนกดแท็บเอง กันโค้ดซ้ำ/พฤติกรรมเพี้ยนไปจากกดแท็บจริง
     switchHistTab('pickup');
   }
@@ -7955,7 +7989,7 @@
     return { pushed, failures };
   }
   function updateDraftCount(){
-    const n=mergedDrafts().length, dc=document.getElementById('draftCount'); if(dc) dc.textContent = n ? ('('+n+')') : '';
+    const n=mergedDrafts().length+(window.__raDraftCount?window.__raDraftCount():0), dc=document.getElementById('draftCount');   // [ra-draft-1] รวมร่างนำกลับมาแก้ if(dc) dc.textContent = n ? ('('+n+')') : '';
   }
   // รายการที่แสดง = ร่างจากเซิร์ฟเวอร์ของสาขาที่เลือก + ร่างในเครื่องที่ยังไม่ซิงก์ของสาขานั้น (หรือไม่มีข้อมูลสาขา) · ยังไม่เลือกสาขา = ร่างในเครื่องทั้งหมดเหมือนเดิม
   function mergedDrafts(){
@@ -8125,10 +8159,11 @@
   // [ใหม่ตามที่ขอ] รับคำค้นหา (เบอร์โทรศัพท์) เป็นทางเลือกได้ — กรองเฉพาะร่างที่เบอร์โทรมีเลขที่พิมพ์ค้นอยู่ในนั้น (contains ไม่ต้องพิมพ์ครบ) กันร่างเยอะแล้วต้องไล่สายตาหาเอง
   function renderDraftsList(query){
     const q=String(query||'').trim();
+    setTimeout(()=>{ if(window.__raDraftRender) window.__raDraftRender(q); },0);   // [ra-draft-1] การ์ดร่างนำกลับมาแก้ (วาดหลังรายการร่างบิลปกติ)
     const branch=draftBranchNow();
     const all=mergedDrafts(); // ใหม่สุดอยู่หน้าสุด (เรียงตามเวลาบันทึก)
     const drafts = q ? all.filter(d=>String(d.state?.custPhone||'').includes(q)) : all;
-    const countEl=document.getElementById('draftCount'); if(countEl) countEl.textContent = all.length?('('+all.length+')'):'';
+    const countEl=document.getElementById('draftCount'); if(countEl){ const nn=all.length+(window.__raDraftCount?window.__raDraftCount():0); countEl.textContent = nn?('('+nn+')'):''; }   // [ra-draft-1] รวมร่างนำกลับมาแก้
     // บรรทัดสถานะการซิงก์กับเซิร์ฟเวอร์ (แสดงเหนือรายการเสมอเมื่อเลือกสาขาแล้ว)
     let syncLine='';
     if(!branch) syncLine='<div class="draft-sync-line">เลือกสาขาที่แถบบน เพื่อดูร่างที่ใช้ร่วมกันทุกเครื่องของสาขานั้น (ตอนนี้แสดงเฉพาะร่างในเครื่องนี้)</div>';
@@ -8446,7 +8481,7 @@
         }else return;
         if(S.why[code]) showWhy(line,code,S.why[code]);
       });
-      watchChips();
+      watchChips(); rdMark();   // [ra-draft-1]
     }
     // แอปวาดรายการใหม่ (สถานะมาถึง/เปลี่ยนตัวกรอง/สลับแท็บ) → เติมป้าย · ถ้ากำลังค้น P# อยู่แต่แอปวาดรายการตามช่วงวันที่ทับ → วาดผลค้นหากลับ (ก่อนจอวาดจริง ไม่กระพริบ)
     new MutationObserver(()=>{
@@ -8702,7 +8737,7 @@
         + (ph.length+((f&&f.phBusy)||0)<phMax()?'<label class="ra2-th add" aria-label="เพิ่มรูป"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M9 5l1.5-2h3L15 5"/></svg><span>เพิ่มรูป</span><input type="file" accept="image/*" multiple hidden data-ra2-phin></label>':'')
         + (f&&f.phMsg?'<div class="ra2-phmsg">'+esc(f.phMsg)+'</div>':'');
     }
-    function paintPh(){ const w=view.querySelector('[data-ra2-ph]'); if(w&&S.form) w.innerHTML=phInner(S.form); }
+    function paintPh(){ const w=view.querySelector('[data-ra2-ph]'); if(w&&S.form) w.innerHTML=phInner(S.form); rdSched(); }
     function phCompress(file){
       return new Promise((res,rej)=>{
         const im=new Image(), u=URL.createObjectURL(file);
@@ -8784,9 +8819,263 @@
       d.phRun=false; setPh(d);
     }
     function setView(v){ S.view=v; card.classList.toggle('ra2-on',v!=='list'); view.classList.toggle('is-done',v==='done'); if(v!=='form') view.classList.remove('ra2-defon'); view.hidden=v==='list'; if(v==='list') view.innerHTML=''; }
-    function backToList(){ S.form=null; S.done=null; S.err=''; setView('list');
+    function backToList(){ if(S.view==='form') rdLeave(); S.form=null; S.done=null; S.err=''; setView('list');
       if(S.q&&!histList.querySelector(':scope>[data-ra2-res]')) renderSearch(); else decorate();
       histList.scrollTop=S.listTop||0; }
+    // ===== [ra-draft-1] บันทึกร่างฟอร์มนำกลับมาแก้ (ครั้งที่ 2–5) =====
+    const RD_LS='suitcube_ra_drafts_v1', RD_AGE=7*86400000, RD_DELAY=3000, RD_FETCH_MS=15000;
+    const RD={t:0,suspend:false,restoring:false,base:'',last:'',busy:false,again:false,pr:null,srvList:[],srvOk:false,srvAt:0,srvKey:'',fetching:null,st:{k:'',at:0,err:''},shown:null};
+    const rdKey=()=>'RA:'+workBranch();
+    const rdKeyOk=k=>/^RA:[A-Za-z0-9]{1,17}$/.test(String(k||''));
+    const rdId=(code,n)=>'ra:'+digitsOf(code)+':'+n;
+    const rdPre=code=>'ra:'+digitsOf(code)+':';
+    const rdHm=ms=>{ const d=new Date(ms); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+    const rdWhen=ms=>{ const d=new Date(ms), t=new Date(); const y=new Date(t.getFullYear(),t.getMonth(),t.getDate()-1);
+      const same=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+      return (same(d,t)?'วันนี้':(same(d,y)?'เมื่อวาน':d.getDate()+'/'+(d.getMonth()+1)))+' '+rdHm(ms); };
+    function rdLoadL(){ try{ const o=JSON.parse(localStorage.getItem(RD_LS)||'{}'); return o&&typeof o==='object'&&!Array.isArray(o)?o:{}; }catch(e){ return {}; } }
+    function rdSaveL(o){ try{ localStorage.setItem(RD_LS,JSON.stringify(o)); return true; }catch(e){ return false; } }
+    function rdLocal(){ const o=rdLoadL(), now=Date.now(); let ch=false; Object.keys(o).forEach(k=>{ const e=o[k]; if(!e||!e.state||now-(+e.savedAt||0)>RD_AGE){ delete o[k]; ch=true; rdPhPut(k,null); } }); if(ch) rdSaveL(o); return o; }
+    // รูปของร่าง = เก็บในเครื่องที่ถ่ายเท่านั้น (IndexedDB · data URL ที่ย่อแล้ว)
+    function rdIdb(){ return new Promise((ok,no)=>{ try{ if(!window.indexedDB) return no(new Error('no idb')); const r=indexedDB.open('suitcube_ra_draft_photos',1); r.onupgradeneeded=()=>r.result.createObjectStore('p'); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }catch(e){ no(e); } }); }
+    async function rdPhPut(id,arr){ try{ const db=await rdIdb(); await new Promise((ok,no)=>{ const tx=db.transaction('p','readwrite'); if(arr&&arr.length) tx.objectStore('p').put(arr,id); else tx.objectStore('p').delete(id); tx.oncomplete=ok; tx.onerror=()=>no(tx.error); }); db.close(); }catch(e){} }
+    async function rdPhGet(id){ try{ const db=await rdIdb(); const v=await new Promise((ok,no)=>{ const q=db.transaction('p').objectStore('p').get(id); q.onsuccess=()=>ok(q.result); q.onerror=()=>no(q.error); }); db.close(); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+    // อ่านค่าทั้งฟอร์มตอนนี้ (จุดวัดอ่านจากช่องจริง — แบบเดียวกับ prefillEdit ใช้เติมกลับ)
+    function rdCapture(){
+      const f=S.form; if(!f) return null;
+      const list=view.querySelector('.ra2-measure');
+      const items=list?[...list.querySelectorAll('.mitem')].map(m=>{
+        const num=m.querySelector('.numonly:not(.takein-input)'), ti=m.querySelector('.takein-input'), al=m.querySelector('.along-check');
+        return {e:m.classList.contains('editing')?1:0,v:num?String(num.value||''):'',d:num?(num.dataset.dir||''):'',t:ti?String(ti.value||''):'',td:ti?(ti.dataset.dir||''):'',al:al&&al.checked?1:0};
+      }):[];
+      const lw=list&&list.querySelector('.legstyle-chips'), nt=view.querySelector('[data-ra2-note]');
+      return {v:1,code:f.code,n:f.n,type:f.type||'',sku:f.sku||'',oid:(f.o&&f.o.id)||'',billNo:f.billNo||'',cust:f.custName||'',custShow:f.custShow||'',phone:f.phone||'',
+        branch:f.branch||'',date:f.date||'',time:f.time||'',inspector:f.inspector||'',urgent:!!f.urgent,approver:f.approver||'',urgentManual:!!f.urgentManual,addr:f.addr||'',
+        defect:!!f.defect,reason:f.reason||'',note:nt?nt.value:'',mOff:!!(list&&list.classList.contains('hidden')),items,leg:(lw&&lw.dataset.selected)||'',nph:(f.photos||[]).length};
+    }
+    const rdHas=x=>!!x&&((x.items||[]).some(i=>i.e&&(parseFloat(i.v)||parseFloat(i.t)))||String(x.note||'').trim()!==''||x.defect||x.urgent||String(x.addr||'').trim()!==''||x.nph>0);
+    function rdWhat(x){   // สรุปสั้นๆ ว่าแก้อะไร (การ์ด/กล่องถาม)
+      const out=[], defs=typeCfg(x.type).items.filter(d=>d.kind!=='legStyle'&&d.kind!=='group');
+      if(x.defect) out.push('งานเสียคืนสต๊อก');
+      (x.items||[]).forEach((i,k)=>{ const d=defs[k]; if(!d||!i.e) return; const v=parseFloat(i.v), t=parseFloat(i.t);
+        if(v) out.push(d.label+' '+(d.dir?(i.d==='neg'?'เก็บเข้า ':'ขยายออก ')+fmtInch(Math.abs(v)):String(i.v)));
+        if(t) out.push((d.takeInLabel||d.label.replace(/\s*\(.*\)$/,''))+' เก็บเข้า '+fmtInch(Math.abs(t))); });
+      if(String(x.note||'').trim()) out.push('หมายเหตุ'); if(x.nph) out.push(x.nph+' รูป');
+      return out.join(' · ')||'ยังไม่มีรายละเอียด';
+    }
+    // ร่างทั้งหมดของสาขานี้ = จากเซิร์ฟเวอร์ + ในเครื่อง (ในเครื่องที่ใหม่กว่า/ยังไม่ซิงก์ชนะ · ซิงก์แล้วแต่หายจากเซิร์ฟเวอร์ = ถูกลบจากเครื่องอื่น)
+    function rdAll(){
+      const key=rdKey(), m=new Map(), L=rdLocal(); let ch=false;
+      if(RD.srvKey===key) (RD.srvList||[]).forEach(d=>{ if(d&&d.state&&String(d.id||'').indexOf('ra:')===0) m.set(d.id,{id:d.id,savedAt:+d.savedAt||0,staff:d.staff||'',state:d.state,srv:true}); });
+      Object.keys(L).forEach(id=>{ const e=L[id]; if(e.key!==key) return; const sv=m.get(id);
+        if(sv){ if(!e.synced&&e.savedAt>sv.savedAt) m.set(id,Object.assign({},e,{local:true,srv:true})); else sv.local=true; return; }
+        if(e.synced&&RD.srvOk&&RD.srvKey===key&&e.savedAt<RD.srvAt){ delete L[id]; ch=true; rdPhPut(id,null); return; }
+        m.set(id,Object.assign({},e,{local:true})); });
+      if(ch) rdSaveL(L);
+      return [...m.values()].sort((a,b)=>b.savedAt-a.savedAt);
+    }
+    window.__raDraftCount=()=>{ try{ return rdAll().length; }catch(e){ return 0; } };
+    function rdFetch(force){
+      const key=rdKey(); if(!rdKeyOk(key)) return Promise.resolve();
+      if(RD.fetching) return RD.fetching;
+      if(!force&&RD.srvKey===key&&Date.now()-RD.srvAt<RD_FETCH_MS) return Promise.resolve();
+      const at=Date.now();
+      RD.fetching=draftApi('/draft-list?branch='+encodeURIComponent(key)).then(j=>{ RD.srvList=(j.drafts||[]).filter(d=>d&&String(d.id||'').indexOf('ra:')===0); RD.srvOk=true; RD.srvAt=at; RD.srvKey=key; })
+        .catch(()=>{ if(RD.srvKey!==key){ RD.srvList=[]; RD.srvKey=key; } RD.srvOk=false; RD.srvAt=at; })
+        .finally(()=>{ RD.fetching=null; rdMark(); if(_histTab==='draft'&&window.__raDraftRender){ const si=document.getElementById('draftSearchInput'); window.__raDraftRender(si?si.value.trim():''); } try{ updateDraftCount(); }catch(e){} });
+      return RD.fetching;
+    }
+    // ส่งร่างในเครื่องที่ยังไม่ขึ้น Lark ทั้งหมด (ทีละร่าง · เน็ตหลุดก็ลองใหม่รอบถัดไป)
+    function rdSync(){
+      if(RD.busy){ RD.again=true; return RD.pr; }
+      RD.busy=true;
+      RD.pr=(async()=>{ let err='';
+        do{ RD.again=false; err='';
+          const L=rdLocal();
+          for(const id of Object.keys(L)){ const e=L[id]; if(e.synced) continue;
+            if(!rdKeyOk(e.key)){ err='ยังไม่ได้เลือกสาขาที่แถบบน'; continue; }
+            try{
+              await draftApi('/draft-save',{id,branch:e.key,summary:('นำกลับมาแก้ ครั้งที่ '+e.state.n+' · '+e.state.code+' · '+(e.state.cust||'')).slice(0,200),phone:'',staff:e.staff||'',state:Object.assign({__ra:1},e.state),multi:true});
+              const L2=rdLoadL(); if(L2[id]&&L2[id].savedAt===e.savedAt){ L2[id].synced=true; rdSaveL(L2); }
+              const sv=RD.srvList.find(d=>d.id===id), row={id,savedAt:e.savedAt,staff:e.staff||'',state:e.state};
+              if(RD.srvKey===e.key){ if(sv) Object.assign(sv,row); else RD.srvList.unshift(row); }
+            }catch(x){ err=(x&&x.message)||String(x); }
+          }
+        }while(RD.again);
+        RD.busy=false; return err; })();
+      return RD.pr;
+    }
+    function rdPaintSt(){
+      const el=view.querySelector('[data-ra2-dst]'); if(!el) return; const st=RD.st;
+      el.classList.toggle('bad',st.k==='bad');
+      el.textContent=st.k==='saving'?'กำลังเก็บร่าง…':(st.k==='ok'?'✓ เก็บร่างแล้ว '+rdHm(st.at)+' (ทุกเครื่องของสาขา)':(st.k==='bad'?'เก็บร่างในเครื่องนี้แล้ว '+rdHm(st.at)+' · ขึ้น Lark ไม่ได้'+(st.err?' ('+st.err+')':''):''));
+      el.title=el.textContent;
+    }
+    // เก็บลงเครื่องทันที (ทำงานแบบ synchronous — เรียกตอนกำลังออกจากฟอร์มได้) · คืน true ถ้าเก็บ
+    function rdSaveLocal(why){
+      clearTimeout(RD.t); const f=S.form;
+      if(!f||f.edit||RD.suspend||S.view!=='form'||S.sending) return false;
+      const x=rdCapture(); if(!x) return false; const sig=JSON.stringify(x);
+      if(!rdHas(x)) return false;
+      if(why!=='manual'&&(sig===RD.base||sig===RD.last)) return false;
+      const id=rdId(f.code,f.n), now=Date.now(), sEl=document.getElementById('staffInput');
+      const L=rdLocal(); L[id]={id,key:rdKey(),savedAt:now,staff:String((sEl&&sEl.value)||f.inspector||'').trim().slice(0,100),state:x,synced:false};
+      if(!rdSaveL(L)){ delete x.nph; }
+      RD.last=sig; RD.st={k:'saving',at:now,err:''}; rdPaintSt();
+      rdPhPut(id,(f.photos||[]).map(p=>p.url));
+      return true;
+    }
+    async function rdSave(why){
+      if(!rdSaveLocal(why)) return {skip:true};
+      const f=S.form, err=await rdSync(), now=Date.now();
+      if(S.form===f){ RD.st={k:err?'bad':'ok',at:now,err}; rdPaintSt(); }
+      rdMark(); return {synced:!err,err};
+    }
+    function rdSched(){ const f=S.form; if(RD.suspend||RD.restoring||!f||f.edit||S.view!=='form'||S.sending) return; clearTimeout(RD.t); RD.t=setTimeout(()=>{ rdSave('auto'); },RD_DELAY); }
+    // ออกจากฟอร์ม (ย้อนกลับ / สลับแท็บ / ปิดป๊อปอัป / ปิดหน้า) → เก็บร่างให้เลย ไม่ต้องถาม
+    function rdLeave(quiet){ if(rdSaveLocal('leave')){ rdSync().then(()=>rdMark()); if(!quiet) toast('เก็บเป็นร่างไว้ให้แล้ว — เปิดต่อได้จากแท็บ “ร่างที่บันทึกไว้”'); } }
+    window.addEventListener('pagehide',()=>rdLeave(true));
+    document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') rdLeave(true); });
+    // ลบร่าง (ในเครื่อง + รูป + Lark) · ลบไม่สำเร็จ → เข้าคิวลบของร่างบิลปกติ (ลองใหม่เอง)
+    function rdDropIds(ids){
+      const L=rdLoadL(); let ch=false;
+      ids.forEach(id=>{ if(L[id]){ delete L[id]; ch=true; } rdPhPut(id,null); RD.srvList=RD.srvList.filter(d=>d.id!==id);
+        const body={id,multi:true}; draftApi('/draft-delete',body).catch(()=>{ try{ queueDraftDelete(body); }catch(e){} }); });
+      if(ch) rdSaveL(L); rdMark(); try{ updateDraftCount(); }catch(e){}
+    }
+    // บันทึกจริงสำเร็จ → ร่างของ P# นี้ (ครั้งนี้และครั้งก่อนๆ) หายจากทุกเครื่อง
+    function rdDone(f){ if(!f||!f.code) return; clearTimeout(RD.t); RD.last=''; const pre=rdPre(f.code);
+      const ids=new Set(rdAll().map(e=>e.id).filter(id=>id.indexOf(pre)===0&&(+id.slice(pre.length)||0)<=f.n)); ids.add(rdId(f.code,f.n)); rdDropIds([...ids]); }
+    // ป้าย "มีร่างค้าง" ข้างป้ายครั้งที่ ในรายการ/ผลค้นหา
+    function rdMark(){
+      if(typeof histList==='undefined'||!histList) return;
+      const ds=new Set(rdAll().map(e=>digitsOf(e.state.code)));
+      histList.querySelectorAll('[data-ra2-chip]').forEach(c=>{ const has=ds.has(digitsOf(c.dataset.ra2Chip)); const nx=c.nextElementSibling, is=!!(nx&&nx.classList.contains('rd-tag'));
+        if(has&&!is) c.insertAdjacentHTML('afterend','<span class="rd-tag">มีร่างค้าง</span>'); else if(!has&&is) nx.remove(); });
+    }
+    function rdBox(html,red){
+      view.querySelectorAll('[data-ra2-dbox]').forEach(x=>x.remove()); if(!html) return;
+      const body=view.querySelector('[data-ra2-body]'); if(!body) return;
+      body.insertAdjacentHTML('beforebegin','<div class="ra2-dbox'+(red?' red':'')+'" data-ra2-dbox role="'+(red?'alert':'note')+'">'+html+'</div>');
+    }
+    const rdBy=e=>'บันทึก'+rdWhen(e.savedAt)+(e.staff?' โดย '+esc(e.staff):'');
+    // เปิดฟอร์มแล้วเจอร่างของ P# นี้ → ถามก่อน (ระหว่างถาม ไม่เก็บอัตโนมัติ กันฟอร์มว่างเขียนทับร่าง)
+    function rdOffer(e){
+      const f=S.form; if(!f) return; RD.shown=e; const dn=+e.state.n;
+      if(dn===f.n){ RD.suspend=true;
+        rdBox('<b>P# นี้มีร่างค้างอยู่</b><br>'+rdBy(e)+' · '+esc(rdWhat(e.state))
+          +'<div class="acts"><button type="button" class="pri" data-ra2="rdgo">ทำต่อจากร่าง</button><button type="button" data-ra2="rdnew">เริ่มใหม่ (ลบร่าง)</button></div>'); }
+      else { RD.suspend=true;
+        rdBox('<b>ร่างนี้ใช้ต่อไม่ได้</b> — ร่างทำไว้ของครั้งที่ '+dn+' แต่ตอนนี้ P# '+esc(f.code)+' เป็นครั้งที่ '+f.n+' แล้ว (ครั้งที่ '+dn+' ถูกบันทึกไปแล้ว) · '+rdBy(e)
+          +'<div class="acts"><button type="button" class="pri" data-ra2="rdmove">ใช้ค่าจากร่างกับครั้งที่ '+f.n+'</button><button type="button" data-ra2="rddel">ลบร่าง</button></div>',true); }
+    }
+    function rdOnOpen(){
+      const f=S.form; if(!f||f.edit) return;
+      RD.base=JSON.stringify(rdCapture()); RD.last=''; RD.suspend=false; RD.shown=null; RD.st={k:'',at:0,err:''}; rdPaintSt();
+      if(RD.restoring) return;
+      const look=()=>{ if(S.form!==f||RD.shown||RD.suspend) return; if(JSON.stringify(rdCapture())!==RD.base) return;   // เริ่มพิมพ์ไปแล้ว ไม่ขัดจังหวะ
+        const pre=rdPre(f.code), mine=rdAll().filter(e=>e.id.indexOf(pre)===0); if(mine.length) rdOffer(mine[0]); };
+      look(); rdFetch().then(look);
+    }
+    // เติมค่าจากร่างกลับเข้าฟอร์ม
+    async function rdApply(e){
+      const f=S.form; if(!f||f.edit) return; const x=e.state||{};
+      RD.suspend=true; rdBox('');
+      Object.assign(f,{branch:x.branch||'',date:x.date||'',time:x.time||'',inspector:x.inspector||'',urgent:false,approver:x.approver||'',urgentManual:!!x.urgentManual,addr:x.addr||'',defect:!!x.defect,reason:x.reason||''});
+      if(f.branch&&!branchOptions().includes(f.branch)&&!(typeof RA_DELIV!=='undefined'&&RA_DELIV.includes(f.branch))) f.branch='';
+      const past=!!(f.date&&f.date<isoPlus(0)); if(past) f.date='';
+      const ph=e.local?await rdPhGet(e.id):[]; if(S.form!==f) return;
+      f.photos=ph.slice(0,phMax()).map(u=>({url:u,b64:String(u).split(',')[1]||''}));
+      view.innerHTML=formHtml(); wireForm();
+      const list=view.querySelector('.ra2-measure');
+      if(list){ const ms=[...list.querySelectorAll('.mitem')];
+        (x.items||[]).forEach((i,k)=>{ const m=ms[k]; if(!m||!i.e) return;
+          if(!m.classList.contains('editing')){ const b0=m.querySelector('.toggle button'); if(b0) b0.click(); }
+          const num=m.querySelector('.numonly:not(.takein-input)');
+          if(num&&i.v!==''){ num.value=i.v; if(i.d) num.dataset.dir=i.d; else delete num.dataset.dir; if(num.closest('.numstep')&&num.closest('.numstep').querySelector('.dirword')) updateDirNum(num); }
+          if(parseFloat(i.t)){ const add=m.querySelector('.takein-add'); if(add&&add.style.display!=='none') add.click(); const ti=m.querySelector('.takein-input'); if(ti){ ti.value=i.t; if(i.td) ti.dataset.dir=i.td; } }
+          const al=m.querySelector('.along-check'); if(al) al.checked=!!i.al; });
+        const lw=list.querySelector('.legstyle-chips'); if(lw&&x.leg){ lw.dataset.selected=x.leg; lw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.val===x.leg)); }
+        if(x.mOff){ const tg=view.querySelector('.ra2-sec.s1 .toptoggle'), b1=tg&&tg.querySelectorAll('button')[1]; if(b1) b1.click(); }
+      }
+      const t=view.querySelector('[data-ra2-note]'); if(t){ t.value=x.note||''; resizeNoteInput(t); }
+      syncStitch(); setUrgent(!!x.urgent); paintApprover(); paintPh(); paintPv(); changed();
+      const lost=(+x.nph||0)-f.photos.length;
+      rdBox('↩ <b>ทำต่อจากร่าง</b> · '+rdBy(e)
+        +(past?'<br><b>วันนัดรับในร่าง ('+esc(dayText(x.date))+') ผ่านไปแล้ว</b> — เลือกวันใหม่':'')
+        +(lost>0?'<br>ร่างมีรูป '+lost+' รูปที่ถ่ายจากเครื่องอื่น — แนบรูปใหม่':'')
+        +'<div class="acts"><button type="button" data-ra2="rddel">ลบร่าง</button></div>');
+      if(+x.n!==f.n) rdDropIds([e.id]);   // ย้ายจากครั้งก่อน → ร่างเก่าลบ (ร่างใหม่ใช้รหัสของครั้งนี้)
+      setTimeout(()=>{ if(S.form!==f) return; RD.suspend=false; RD.base=''; RD.last=+x.n===f.n?JSON.stringify(rdCapture()):''; RD.st={k:e.srv?'ok':'bad',at:e.savedAt,err:e.srv?'':'ยังไม่ซิงก์'}; rdPaintSt(); if(+x.n!==f.n) rdSave('manual'); },0);
+    }
+    async function rdManual(btn){
+      const f=S.form; if(!f||f.edit) return;
+      if(RD.suspend){ toast('เลือก “ทำต่อจากร่าง” หรือ “เริ่มใหม่” ก่อน',true); return; }
+      if(!rdHas(rdCapture())){ toast('ยังไม่มีอะไรให้บันทึกร่าง',true); return; }
+      const lbl=btn.innerHTML; btn.disabled=true; btn.innerHTML='<span class="ra2-spin"></span>กำลังบันทึก…';
+      const r=await rdSave('manual'); btn.disabled=false;
+      btn.innerHTML=r.synced?'✓ บันทึกร่างแล้ว':(r.skip?lbl:'บันทึกในเครื่องแล้ว'); setTimeout(()=>{ if(btn.isConnected) btn.innerHTML=lbl; },r.synced?1400:3000);
+    }
+    async function rdAct(a,t){
+      const f=S.form; if(!f) return; const e=RD.shown;
+      if(a==='rdsave') return rdManual(t);
+      if(a==='rdgo'&&e) return rdApply(e);
+      if(a==='rdmove'&&e) return rdApply(e);
+      if(a==='rdnew'||a==='rddel'){
+        const ok=await confirmDialog(a==='rdnew'?'ลบร่างเดิมของ P# นี้ แล้วเริ่มกรอกใหม่?':'ลบร่างของ P# นี้?');
+        if(!ok||S.form!==f) return;
+        const pre=rdPre(f.code); rdDropIds(rdAll().map(x=>x.id).filter(id=>id.indexOf(pre)===0));
+        RD.shown=null; RD.suspend=false; RD.last=''; rdBox(''); RD.st={k:'',at:0,err:''}; rdPaintSt();
+        if(a==='rdnew') RD.base=JSON.stringify(rdCapture()); else RD.base='';
+      }
+    }
+    // แท็บ "ร่างที่บันทึกไว้": การ์ดร่างนำกลับมาแก้ (ป้ายสีบอกชนิด) ต่อจากรายการร่างบิลปกติ
+    window.__raDraftRender=function(q){
+      if(_histTab!=='draft') return;
+      rdFetch();
+      histList.querySelectorAll(':scope>[data-rd-card],:scope>.rd-count').forEach(x=>x.remove());
+      const qq=String(q||'').trim(), all=rdAll(), list=qq?all.filter(e=>String(e.state.phone||'').includes(qq)||digitsOf(e.state.code).includes(qq)):all;
+      try{ updateDraftCount(); }catch(e){}
+      if(!list.length) return;
+      histList.querySelectorAll(':scope>.hist-state').forEach(x=>x.remove());
+      const card=e=>{ const x=e.state;
+        return '<div class="hist-row rd-row" data-rd-card="'+esc(e.id)+'"><div class="hist-ordercard">'
+          + '<div class="hist-top"><div class="draft-title"><span class="nw">'+esc(/^P#/.test(String(x.code))?x.code:'P# '+x.code)+'</span> · '+esc(typeShort(x.type))+' <span class="rd-badge">นำกลับมาแก้ ครั้งที่ '+esc(x.n)+'</span></div>'
+          + '<button type="button" class="rd-del" data-rd-del="'+esc(e.id)+'" title="ลบร่างนี้">&times;</button></div>'
+          + '<div class="rd-sub">'+(x.billNo?'บิลเดิม '+esc(x.billNo)+' · ':'')+esc(x.cust||'—')+' · '+esc(rdWhat(x))+'</div>'
+          + '<div class="created">บันทึกล่าสุด '+rdWhen(e.savedAt)+' น.'+(e.staff?' · '+esc(e.staff):'')+(e.local&&!e.srv?' · <span class="draft-local">ในเครื่องนี้ ยังไม่ซิงก์</span>':'')+'</div>'
+          + '<div class="rd-acts"><button type="button" class="rd-go" data-rd-go="'+esc(e.id)+'">ทำต่อ</button></div>'
+          + '</div></div>'; };
+      const html='<div class="draft-count-line rd-count">ร่างนำกลับมาแก้ '+(qq?'ที่ตรงกับ "'+esc(qq)+'" ':'')+list.length+' ร่าง</div>'+list.map(card).join('');
+      const first=histList.querySelector(':scope>.draft-count-line,:scope>.hist-row');
+      if(first) first.insertAdjacentHTML('beforebegin',html); else histList.insertAdjacentHTML('beforeend',html);
+    };
+    // "ทำต่อ" จากแท็บร่าง → ดึงสถานะ P# ล่าสุด → เปิดฟอร์มพร้อมค่า (ใช้ไม่ได้ = บอกเหตุผล + ให้ลบ)
+    async function rdResume(id,btn){
+      const e=rdAll().find(x=>x.id===id); if(!e) return; const x=e.state, code=x.code;
+      const lbl=btn?btn.innerHTML:''; if(btn){ btn.disabled=true; btn.innerHTML='<span class="ra2-spin"></span>กำลังเปิด…'; }
+      if(PROD[code]) delete PROD[code].p;   // สถานะล่าสุดจาก Salesforce (อาจมีคนบันทึกครั้งนี้ไปแล้ว)
+      let p=null, err=''; try{ p=await getProd(code); }catch(x2){ err=(x2&&x2.message)||String(x2); }
+      if(btn&&btn.isConnected){ btn.disabled=false; btn.innerHTML=lbl; }
+      if(!p){ toast('เปิดร่างไม่ได้ — '+err,true); return; }
+      const n=roundOf(p);
+      if(p.blocked||!n){ const why=(p.blocked&&p.blocked.message)||'P# นี้นำกลับมาแก้ต่อไม่ได้แล้ว';
+        if(await confirmDialog('ร่างนี้ใช้ต่อไม่ได้ — '+why+' · ลบร่างนี้?')) rdDropIds([id]); return; }
+      switchHistTab('pickup');
+      const oid=(x.oid&&findOrder(x.oid))?x.oid:'';
+      RD.restoring=true; try{ openForm(code,oid); }finally{ RD.restoring=false; }
+      if(!S.form||S.form.code!==code) return;
+      RD.shown=e; if(n===+x.n) rdApply(e); else rdOffer(e);
+    }
+    histList.addEventListener('click',ev=>{
+      if(_histTab!=='draft') return;
+      const del=ev.target.closest('[data-rd-del]'), go=ev.target.closest('[data-rd-go]'), row=ev.target.closest('[data-rd-card]');
+      if(!del&&!row) return; ev.stopPropagation();
+      if(del){ confirmDialog('ยืนยันการลบร่างที่เคยบันทึกไว้').then(ok=>{ if(!ok) return; rdDropIds([del.dataset.rdDel]); const si=document.getElementById('draftSearchInput'); renderDraftsList(si?si.value:''); }); return; }
+      if(go&&go.disabled) return;
+      rdResume((go||row).dataset.rdGo||row.dataset.rdCard,go||row.querySelector('[data-rd-go]'));
+    },true);
+    histBtn.addEventListener('click',()=>{ setTimeout(()=>rdFetch(true),0); });
     function openForm(code,oid){
       const p=PROD[code]&&PROD[code].p; if(!p||p.blocked) return;   // blocked = ครบรอบ/สถานะไม่พร้อม/มีงานค้าง → ไม่เปิดฟอร์ม (ป้ายเทาโชว์เหตุผลแทน)
       const n=roundOf(p); if(!n) return;
@@ -8800,6 +9089,7 @@
         urgent:false,approver:'',urgentManual:false,addr:'',photos:[],phBusy:0,phMsg:''};
       S.form.inspector=canonInsp(S.form.inspDefault); S.err=''; S.listTop=histList.scrollTop;
       setView('form'); view.innerHTML=formHtml(); wireForm(); loadLatest(code); loadInspectors().then(onInspReady,onInspReady);
+      rdOnOpen();   // [ra-draft-1]
     }
     // [2026-10-26-2] เปิดรายการที่บันทึกแล้วมาแก้: ดึงบรรทัดจริงจาก Lark ผ่าน GET /print-station/ra-search?q=<P#> (มีอยู่แล้วใน Worker sh6+) แล้วใช้ฟอร์มเดิมในโหมดแก้ไข
     //   รายละเอียดเดิมทั้งก้อน (จุดที่แก้ + หมายเหตุ) อยู่ในช่องหมายเหตุให้แก้ตรงๆ · ป้ายงานด่วน/ผู้อนุมัติ และ " · จัดส่ง …" แยกกลับเป็นช่องของมัน · เลขบิลใหม่คงเดิม · ไม่มีช่องรูป
@@ -8940,8 +9230,9 @@
           + '</div>'
         + '</div>'
         + '<div class="ra2-err" data-ra2-err role="alert" hidden></div>'
-        + '<div class="ra2-foot"><button type="button" class="ra2-nb" data-ra2="back" aria-label="ย้อนกลับไปรายการที่นัดรับ" title="ย้อนกลับ">'+IC.left+'</button>'
+        + '<div class="ra2-foot'+(ed?'':' rdf')+'">'+(ed?'':'<div class="ra2-dst" data-ra2-dst></div>')+'<button type="button" class="ra2-nb" data-ra2="back" aria-label="ย้อนกลับไปรายการที่นัดรับ" title="ย้อนกลับ">'+IC.left+'</button>'
           + '<div class="ra2-fsum">'+esc(typeShort(f.type))+' · <span class="p">'+esc(f.code)+'</span></div>'
+          + (ed?'':'<button type="button" class="ra2-dbtn" data-ra2="rdsave"><span class="lg">บันทึก</span>ร่าง</button>')   // [ra-draft-1]
           + '<button type="button" class="ra2-save" data-ra2="save" disabled>'+(ed?'บันทึกการแก้ไข':'บันทึกข้อมูล')+'</button></div>';
     }
     function wireForm(){
@@ -9055,6 +9346,7 @@
     // อัปเดตตัวนับ/วันที่/ปุ่มบันทึกในที่เดิม (ไม่วาดแถบล่างใหม่ — กันคลิกแรกหายตอนช่องเสียโฟกัส)
     function changed(){
       const f=S.form; if(!f||S.view!=='form') return;
+      rdSched();   // [ra-draft-1] เก็บร่างอัตโนมัติ 3 วินาทีหลังแก้
       if(f.hard&&!hardOn(f)){ f.hard=null; if(!S.errRetry){ S.err=''; showErr(''); } }   // [phase2-33 · P2] ค่าที่เป็นต้นเหตุ (ผู้ตรวจ/วันนัดรับ) เปลี่ยนแล้ว → ปลดล็อก + ซ่อน error เดิม
       const n=detailLen(), cnt=view.querySelector('[data-ra2-cnt]'), over=view.querySelector('[data-ra2-over]');
       if(cnt){ cnt.innerHTML='<b>'+n+'</b> / '+LIMIT; cnt.classList.toggle('over',n>LIMIT); }
@@ -9217,6 +9509,7 @@
       if(pp) pp.blocked=blk; if(f.p&&f.p!==pp) f.p.blocked=blk;
       paintChips(f.code);
       S.form=null;
+      rdDone(f);   // [ra-draft-1]
       const d=S.done={f,defect:true,j,busy:false,run:false,sfRun:false,upOk:true,leaveOk:true};
       view.innerHTML=defectDoneHtml(d); setView('done');
     }
@@ -9318,6 +9611,7 @@
       }
       if(recovered) notes.push('ระบบไม่ได้รับคำตอบตอนกดบันทึก แต่ตรวจพบว่าบันทึกสำเร็จแล้ว — ไม่ต้องบันทึกซ้ำ');
       // busy = กำลังวาดรูป/อัปโหลดรูป (ห้ามออกจากหน้าผลบันทึกจนรู้ผล ไม่งั้นอัปโหลดล้มแล้วไม่เห็นปุ่มลองใหม่) · run = กำลังยิงอัปโหลดอยู่
+      rdDone(f);   // [ra-draft-1]
       const d=S.done={f,rows:useStored?[]:rows,note:useStored?storedNote:note,detail:useStored?sdText:detail,img:'',err:'',billNoNew:String(j.billNoNew||''),larkId:String(j.larkRecordId||f.larkId||''),round:rn,busy:true,run:false,upOk:false,upErr:'',small:null,
         notes,sfOk:false,sfRun:false,sfErr:'',noSf:false,authLost:false,leaveOk:false};
       view.innerHTML=doneHtml(); setView('done');
@@ -9587,6 +9881,7 @@
       else if(a==='rephoto'){ const d=S.done; if(d&&S.view==='done') uploadPhotos(d); }
       else if(a==='inspretry') retryInsp();
       else if(a==='save') submit();
+      else if(a.indexOf('rd')===0) rdAct(a,t);   // [ra-draft-1]
       else if(a==='recheck') submit({recheck:true});
       else if(a==='date'&&f){ const cal=view.querySelector('[data-ra2-cal]'); if(!cal) return; const opening=cal.hidden; cal.hidden=!opening; t.setAttribute('aria-expanded',String(opening));
         if(opening){ const d=new Date((f.date||isoPlus(0))+'T00:00:00'); cal.dataset.y=d.getFullYear(); cal.dataset.m=d.getMonth(); cal.innerHTML=calHtml(d.getFullYear(),d.getMonth(),f.date); } }
@@ -9608,13 +9903,13 @@
       S.tk++; S.scanTk++; clearTimeout(_stT); S.q=''; S.why={}; S.err='';
       ALL=null; QSES++; Object.keys(QCACHE).forEach(k=>delete QCACHE[k]); Object.keys(CCACHE).forEach(k=>delete CCACHE[k]); STATUS_DONE.clear(); QUEUE.length=0; setPfx('ค้นหา');
       Object.keys(PROD).forEach(k=>delete PROD[k]); Object.keys(LATEST).forEach(k=>delete LATEST[k]);
-      input.value=''; S.kbTh=false; clearBtn.hidden=true; setCap(); S.form=null; S.done=null; setView('list');
+      if(S.view==='form') rdLeave(true); input.value=''; S.kbTh=false; clearBtn.hidden=true; setCap(); S.form=null; S.done=null; setView('list');
     },true);
     // สลับแท็บระหว่างอยู่ในฟอร์ม/ผลบันทึก → กลับสู่รายการก่อน · ระหว่างกำลังบันทึก ห้ามสลับแท็บ/ปิดป๊อปอัป
     const tabsEl=document.getElementById('histTabs');
     if(tabsEl) tabsEl.addEventListener('click',e=>{ if(S.view==='list') return; if(holding()){ e.stopPropagation(); showErr('กำลังบันทึก — รอสักครู่'); return; }
       if(leaveBlocked()){ e.stopPropagation(); const tb=e.target.closest?e.target.closest('.hist-tab'):null; askLeave(()=>{ if(tb) tb.click(); }); return; }   // [phase2-33 · P5] รูปยังไม่ถูกอัปโหลด → ถามก่อนสลับแท็บ
-      S.form=null; S.done=null; setView('list'); },true);
+      if(S.view==='form') rdLeave(); S.form=null; S.done=null; setView('list'); },true);
     const guardClose=e=>{
       if(e.currentTarget===histPop&&e.target!==histPop) return;
       if(holding()){ e.stopImmediatePropagation(); showErr('กำลังบันทึก — รอสักครู่'); return; }
@@ -13378,7 +13673,7 @@
     tr.sfDone=tr.sfDone||[]; sfNow.forEach(function(c){ if(tr.sfDone.indexOf(c)<0) tr.sfDone.push(c); });
     if(code==='NOT_READY'){ tr.waitN=(tr.waitN||0)+1; var d=tr.waitN>20?120000:30000; tr.nextAt=now+d; return { kind:'wait', delay:d }; }
     tr.errN=(tr.errN||0)+1;
-    if(tr.errN>=8){ tr.gaveUp=true; return { kind:'giveup' }; }
+    // [2026-11-26-3 ตามที่ขอ "อ่านใหม่ทุก 15 นาทีได้ไหม"] เดิมผิดครบ 8 ครั้ง (~45 นาที) = เลิกลองบิลนี้จนกว่าจะโหลดหน้าใหม่ → ตอนนี้ไม่เลิก ลองใหม่ทุก 15 นาทีตลอดที่ Worker ยังส่งบิลนี้มา (บิลภายใน 48 ชม.)
     var delay=Math.min(15*60*1000, 30000*Math.pow(2, tr.errN-1)); tr.nextAt=now+delay;
     return { kind:'retry', delay:delay };
   }
@@ -13405,6 +13700,35 @@
     var v=(verify||{})[id]; if(!v) return 'first';
     return v.n>=AUTO_VERIFY_MAX_RETRY ? 'giveup' : 'retry';
   }
+  // [2026-11-26 ตามที่ขอ] บัญชี rtw@suitcube.com (ชื่อ/สาขา RTW) เปิดแอปเมื่อไหร่ = ทำใบสรุปอัตโนมัติ (?auto=1) ไปพร้อมกันเบื้องหลัง
+  //   ฝังหน้า ?auto=1 ในกรอบซ่อน (ไม่ใช้ display:none — ฟอนต์/รูปวาดใบต้องโหลดได้) · ใช้บัตรผ่านเดียวกับแท็บนี้ · ออกจากระบบ/เปลี่ยนบัญชี = เอากรอบออก
+  //   หลายแท็บ/หลายเครื่องพร้อมกันได้ Worker จองบิลให้ทีละผู้ทำ (sh15) · holder ขึ้นต้น rtw- (ตัวเฝ้า sh18o นับเป็นเครื่องหลังบ้าน) · ปิดชั่วคราว: เปิดด้วย ?noauto=1
+  (function rtwAutoCompanion(){
+    var AUTO_USERS=['RTW','KOOKIE'];   // [2026-11-26-2 ตามที่ขอ] + บัญชี KOOKIE
+    try{
+      var q=new URLSearchParams(location.search);
+      if(q.get('auto')==='1' || q.get('noauto')==='1' || window.top!==window.self) return;
+    }catch(e){ return; }
+    var holder='rtw-'+Math.random().toString(36).slice(2,10), fr=null;
+    function authUser(){
+      var stores=[]; try{ stores.push(window.localStorage); }catch(e){} try{ stores.push(window.sessionStorage); }catch(e){}
+      for(var i=0;i<stores.length;i++){ try{ var o=JSON.parse(stores[i].getItem('suitcube_auth_v1')||'null'); var ex=Number(o && (o.expiresAt||o.exp))||0; if(o && o.user && o.token && (!ex || ex>Date.now())) return o.user; }catch(e){} }
+      return null;
+    }
+    function isRtw(u){ return !!u && [u.name,u.branch].some(function(x){ return AUTO_USERS.indexOf(String(x||'').trim().toUpperCase())>=0; }); }
+    function tick(){
+      var on=isRtw(authUser());
+      if(on && !fr && document.body){
+        fr=document.createElement('iframe');
+        fr.src=location.origin+location.pathname+'?auto=1&holder='+holder;
+        fr.title='ใบสรุปอัตโนมัติ (ทำงานเบื้องหลัง)'; fr.tabIndex=-1; fr.setAttribute('aria-hidden','true'); fr.id='rtwAutoFrame';
+        fr.style.cssText='position:fixed;left:-12000px;top:0;width:600px;height:400px;border:0;opacity:0;pointer-events:none;visibility:hidden';
+        document.body.appendChild(fr);
+      } else if(!on && fr){ fr.remove(); fr=null; }
+    }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', tick); else tick();
+    setInterval(tick, 30000);
+  })();
   // ── ส่วนหน้าจอ + วงตรวจ (ทำงานเฉพาะเมื่อ URL มี ?auto=1) ──
   (function autoModeBoot(){
     var qs; try{ qs=new URLSearchParams(location.search); }catch(e){ return; }
@@ -13509,6 +13833,11 @@
         });
         if((res.alreadyDone||[]).length) save();
         var items=res.items||[];
+        // [2026-11-26-4] Worker สั่งทำใหม่ (force = โทเคน) → ลืมผลเดิมของบิลนั้นครั้งเดียวต่อโทเคน แล้วทำใหม่
+        var forcedN=0; items.forEach(function(it){ if(!it.force) return; var tr=tries[it.recordId]; if(tr && tr.forceAt===it.force) return;
+          tries[it.recordId]={ forceAt:it.force }; delete state.done[it.recordId]; if(state.verify) delete state.verify[it.recordId]; forcedN++;
+          log('↻ '+it.billNo+' ระบบสั่งทำใบสรุปใหม่ (ยังไม่เข้า Salesforce เกิน 1 ชม.)'); });
+        if(forcedN && !DRY) save();
         var due=autoDue(items, tries, Date.now(), AUTO_MAX_PER_CYCLE); lastDueN=due.length;
         var okN=0;
         for(var i=0;i<due.length;i++){ if(await doOne(due[i])) okN++; }
@@ -14052,6 +14381,10 @@
       t=String(t||'').normalize('NFC').replace(/\u0E4D\u0E32/g,'\u0E33').replace(/[๐-๙]/g,c=>String('๐๑๒๓๔๕๖๗๘๙'.indexOf(c)));
       t=t.replace(/\[[^\]]*\]|\([^)]*\)/g,' ').replace(/(\d),(\d)/g,'$1.$2');
       VFIX.forEach(f=>{ t=t.replace(f[0],f[1]); });
+      // [voice-35 ตามที่ขอ] ระดับความยาวขา: no break = NB · half break = HB · full break = FB (อังกฤษ / ไทยตามเสียง / ตัวย่อไทย)
+      t=t.replace(/no\s*-?\s*brea?ke?s?|โน\s*-?\s*เบร(?:ก|ค)(?:์)?|เอ็?นบี|เอ็?น\s+บี/gi,' NB ')
+         .replace(/half\s*-?\s*brea?ke?s?|ฮา(?:ล์|ร์|ล)?ฟ\s*-?\s*เบร(?:ก|ค)(?:์)?|เอ[ชซ]บี|เฮชบี|เอ็ชบี|เอช\s+บี/gi,' HB ')
+         .replace(/full\s*-?\s*brea?ke?s?|ฟ(?:ูล|ลู|ูล์)\s*-?\s*เบร(?:ก|ค)(?:์)?|เอ็?ฟบี|เอฟ\s+บี/gi,' FB ');
       t=t.replace(/(^|[^ห])นึ่?ง/g,'$1หนึ่ง').replace(/นิ้วเดียว/g,'หนึ่งนิ้ว');   // [voice-22] iPad เขียนตามเสียงพูด: "นิ้วนึง" = 1 นิ้ว · "นิ้วเดียว" = 1 นิ้ว
       t=t.replace(/(หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|ยี่)?สิบ(เอ็ด|หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า)?/g,(m,a,b)=>' '+((a?DIG[a]:1)*10+(b?DIG[b]:0))+' ');
       t=t.replace(/ศูนย์|หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า/g,m=>' '+DIG[m]+' ');
@@ -14111,10 +14444,15 @@
           if(free){ for(let j=k;j<k+o.w.length;j++) taken[j]=true; hs.push({pos:k,end:k+o.w.length,i:o.i}); } from=k+o.w.length; } });
         return hs.sort((a,b)=>a.pos-b.pos); };
       // [voice-8] "ยกเลิก" = ยกเลิกทั้งหมดที่พูดมา (ใช้เฉพาะคำที่พูดหลังคำสุดท้าย) · "ไม่เอา(ดีกว่า/ละ)" = ตัดสัดส่วนที่พูดก่อนหน้าออก
-      let t=vNorm(text), cancelAll=false, dropPrev=0; const dropped=[];
-      { const CAN=/ยกเลิก(?:ทั้งหมด)?/g; let mm, cut=-1; while((mm=CAN.exec(t))) cut=mm.index+mm[0].length; if(cut>=0){ cancelAll=true; t=t.slice(cut); } }
+      let t=vNorm(text), cancelAll=false, dropPrev=0, legDrop=''; const dropped=[];
+      { const CAN=/ยกเลิก(?:ทั้งหมด)?/g; let mm, cut=-1, at=-1; while((mm=CAN.exec(t))){ cut=mm.index+mm[0].length; at=mm.index; }
+        if(cut>=0){ const pre=t.slice(0,at), lv=/(?:^|[^A-Z])(FB|NB|HB)[^A-Z\d]*$/i.exec(pre), lvPos=lv?lv.index+lv[0].indexOf(lv[1]):-1, hs0=lv?findHits(pre):[];
+          if(lv&&(!hs0.length||hs0[hs0.length-1].end<=lvPos)){ legDrop=lv[1].toUpperCase(); t=pre.slice(0,lvPos)+' '+t.slice(cut); }   // [voice-35] "half break เอ้ย ยกเลิก…" = ยกเลิกแค่ระดับนั้น ไม่ล้างทั้งหมด
+          else { cancelAll=true; t=t.slice(cut); } } }
       { const DROP=/ไม่เอา(?:ดีกว่า|ละ|แล้ว|นะ|ค่ะ|คะ|ครับ)*/; let dm;
         while((dm=DROP.exec(t))){ const hs=findHits(t.slice(0,dm.index)), z=dm.index+dm[0].length;
+          { const lv=/(?:^|[^A-Z])(FB|NB|HB)[^A-Z\d]*$/i.exec(t.slice(0,dm.index)); const lvPos=lv?lv.index+lv[0].indexOf(lv[1]):-1;   // [voice-35]
+            if(lv&&(!hs.length||hs[hs.length-1].end<=lvPos)){ legDrop=lv[1].toUpperCase(); t=t.slice(0,lvPos)+t.slice(z); continue; } }
           if(hs.length){ const h=hs[hs.length-1]; dropped.push(defs[h.i].label); t=t.slice(0,h.pos)+t.slice(z); } else { dropPrev++; t=t.slice(0,dm.index)+t.slice(z); } } }
       const hits=findHits(t);
       // พูดซ้ำ/แก้คำ ("ต้นแขน 19 ต้นแขน 19 ครึ่ง" · "ความยาวขา 20 ไม่ใช่ 38") = ใช้ค่าหลังสุด
@@ -14191,10 +14529,11 @@
       if(!hits.length&&!cancelAll&&!dropPrev&&!dropped.length&&!alongOnly) warn.push('ไม่เจอชื่อสัดส่วนในประโยค ลองพูดชื่อสัดส่วนก่อนตัวเลข เช่น "ต่ำศอก 12"');
       // [voice-9] ระดับความยาวขา (กางเกง) FB / NB / HB — ฟังทั้งตัวอังกฤษและที่ถอดเป็นไทย
       let legLevel='';
-      if(/กางเกง/.test(type)){ const L=t.toUpperCase(); const mm=/(?:^|[^A-Z])(FB|NB|HB)(?:$|[^A-Z])/.exec(L);
-        if(mm) legLevel=mm[1]; else if(/เอฟบี|เอ็ฟบี|เอฟ\s*บี/.test(t)) legLevel='FB'; else if(/เอ็นบี|เอนบี|เอ็น\s*บี/.test(t)) legLevel='NB'; else if(/เอชบี|เฮชบี|เอซบี|เอ็ชบี|เอช\s*บี/.test(t)) legLevel='HB'; }
-      if(legLevel && !hits.length && warn.length===1 && /ไม่เจอชื่อสัดส่วน/.test(warn[0])) warn.length=0;
-      return {out,warn,pending,over,text:t,cancelAll,dropPrev,legLevel,alongOnly};
+      if(/กางเกง/.test(type)){ const L=t.toUpperCase(); let mm; const re=/(?:^|[^A-Z])(FB|NB|HB)(?=$|[^A-Z])/g;
+        while((mm=re.exec(L))) legLevel=mm[1];   // [voice-35] พูดหลายระดับ = ใช้คำหลังสุด ("half break เอ้ยไม่ใช่ full break" = FB)
+        if(legLevel) legDrop=''; }
+      if((legLevel||legDrop) && !hits.length && warn.length===1 && /ไม่เจอชื่อสัดส่วน/.test(warn[0])) warn.length=0;
+      return {out,warn,pending,over,text:t,cancelAll,dropPrev,legLevel,legDrop,alongOnly};
     }
     window.__voiceParseApp=vParse;   // สำหรับทดสอบ
     const kNorm=s=>String(s||'').replace(/\s+/g,'');
@@ -14360,7 +14699,7 @@
     }
     // [voice-24 ตามที่ขอ] เซลลืมเลือกประเภท: พูดคำเฉพาะของกางเกง ตอนประเภทเป็นเสื้อสูท → เปลี่ยนเป็นกางเกงให้ (และกลับกัน) · คำที่มีทั้งคู่ (เอว สะโพก) ไม่นับ
     const V_SUIT='เสื้อสูท (สำเร็จรูป)', V_PANTS='กางเกง (สำเร็จรูป)';
-    const V_PANTS_ONLY=/ยาวขา|ความยาวกางเกง|เข่า|ต้นขา|โคนขา|คนขา|ปลายขา|ตลอดแนว|ระดับความยาว|เอฟบี|เอ็นบี|เอชบี|\b[FNH]\s?B\b/i;
+    const V_PANTS_ONLY=/ยาวขา|ความยาวกางเกง|เข่า|ต้นขา|โคนขา|คนขา|ปลายขา|ตลอดแนว|ระดับความยาว|เอฟบี|เอ็นบี|เอชบี|(?:^|[^A-Za-z])[FNH]\s?B(?:$|[^A-Za-z])/i;
     const V_SUIT_ONLY=/แขน|ศอก|ยาวเสื้อ|ยาวหน้า|ยาวหลัง|ความยาวหน้า|ความยาวหลัง|(^|[^อ])อก/;
     function vGuessType(text,type){
       if(type!==V_SUIT&&type!==V_PANTS) return '';
@@ -14390,6 +14729,7 @@
       r.out.forEach(o=>{ vSetOne(block,o.d,o.n,o.dir,o.along); });
       if(r.alongOnly) vAlongOnly(block,r.alongOnly);   // [voice-31]
       if(r.legLevel){ const lb=block.querySelector('.legstyle-chips button[data-val="'+r.legLevel+'"]'); if(lb){ vMeasureOn(block); if(!lb.classList.contains('on')) lb.click(); st.warn.unshift('ระดับความยาวขา '+r.legLevel+' — เลือกให้แล้ว'); } }   // [voice-9]
+      if(r.legDrop&&!r.legLevel){ const ob=block.querySelector('.legstyle-chips button.on[data-val="'+r.legDrop+'"]'); if(ob){ ob.click(); st.warn.unshift('ไม่เอาระดับความยาวขา '+r.legDrop+' — เอาออกแล้ว'); } }   // [voice-35]
       if(r.out.length||note.length||r.alongOnly) vTouched(block);
       vRender(block);
     }
