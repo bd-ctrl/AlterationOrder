@@ -1585,6 +1585,7 @@
   .hist-nadrap-wrap{margin-left:auto;flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:100%}
   .hist-nadrap-wrap .hist-nadrap-badge{margin-left:0}
   .hist-nadrap-was{font-size:11px;color:#9a7a2c;white-space:nowrap;padding-right:4px;line-height:1.3}
+  .hist-piece-date{flex:0 0 100%;margin-top:-4px;font-size:12px;color:#7a5f22}   /* [pk-4] วันนัดรับรายชิ้น */
   .hist-row .bill .nb-hl{display:inline-block;margin-left:-7px}   /* ตัวเลขตรงแนวซ้ายกับบรรทัดล่าง */
   .hist-row .hist-bill-old{font-size:12.5px;color:#9a7a2c;margin:1px 0 4px;line-height:1.4}
   .hist-row .hist-raline{margin:4px 0 6px;padding:5px 10px;border-radius:8px;background:#fbf3e2;color:#7a5f22;font-size:13px;line-height:1.55}
@@ -5074,7 +5075,7 @@
 <div class="hp-tablewrap"><table class="hp-table"><thead><tr><th style="width:48px">จุด</th><th>บนการ์ดเขียนว่า</th><th>หมายความว่า</th></tr></thead><tbody>
 <tr><td><b>1</b></td><td><span style="background:#f6e7c1;color:#6b4e0f;border-radius:5px;padding:0 5px;font-weight:600">RD26120103</span> (เลขที่มีพื้นสีครีม)</td><td><b>เลขบิลใหม่</b> ของงานแก้ครั้งล่าสุด</td></tr>
 <tr><td><b>2</b></td><td>งานแก้ครั้งที่ 2 · บิลเดิม RD26112401</td><td>เป็นงานแก้<b>ครั้งที่เท่าไหร่</b> และ<b>เลขบิลตอนซื้อ</b> (เลขเดียวกับใบเสร็จของลูกค้า)</td></tr>
-<tr><td><b>3</b></td><td>นัดรับ: พฤหัสบดีที่ 24 ธ.ค. 69<br>เปลี่ยนจาก เสาร์ที่ 19 ธ.ค. 69 (ตัวเล็กข้างล่าง)</td><td>ป้ายนัดรับเป็น<b>วันนัดของงานแก้ครั้งล่าสุด</b> · ตัวเล็กข้างล่างบอก<b>วันนัดรับเดิม</b>ของบิล (ขึ้นเฉพาะเมื่อนัดคนละวัน)</td></tr>
+<tr><td><b>3</b></td><td>นัดรับ: พฤหัสบดีที่ 24 ธ.ค. 69<br>เปลี่ยนจาก เสาร์ที่ 19 ธ.ค. 69 (ตัวเล็กข้างล่าง)</td><td>ป้ายนัดรับเป็น<b>วันนัดของงานแก้ครั้งล่าสุด</b> · ตัวเล็กข้างล่างบอก<b>วันนัดรับเดิม</b>ของบิล (ขึ้นเฉพาะเมื่อนัดคนละวัน) · ถ้าแต่ละชิ้นนัดคนละวัน ใต้ SKU จะบอก<b>วันนัดของชิ้นนั้น</b> และกรองวันไหนก็เจอบิลนี้</td></tr>
 <tr><td><b>4</b></td><td>SKU UH360-1-J-54 · P# 999999 · ป้าย “รอหลังบ้านส่ง”</td><td><b>ชิ้นที่ลูกค้านำกลับมาแก้</b> ดูจาก P# ที่มีป้ายสถานะงานแก้ · ชิ้นอื่นในบิล (เช่น กางเกง P# 999998) ไม่ได้นำกลับมาแก้</td></tr>
 </tbody></table></div>
 <ul class="hp-list">
@@ -6256,7 +6257,7 @@
   // [ใหม่ตามที่ขอ] เลขเวอร์ชันของหน้านี้ — ต้องเปลี่ยนทุกครั้งที่ deploy ใหม่ (รูปแบบ YYYY-MM-DD-ครั้งที่ในวันนั้น)
   // ระบบจะดึงไฟล์ index.html จากเซิร์ฟเวอร์มาเทียบเลขนี้ทุก 2 ชม. + ทุกครั้งที่พนักงานสลับกลับมาที่แท็บ ถ้าไม่ตรง = เด้งแถบเตือนให้รีเฟรช
   // (แก้ปัญหาที่พนักงานเปิดแท็บค้างไว้หลายวัน รันโค้ดเวอร์ชันเก่าโดยไม่รู้ตัว หลัง deploy)
-  const APP_VERSION = '2026-12-18-1-voice-36-qr-1-numpad-5-belt-1-radraft-3-phone-1-helpnp-1-newbill-2-help-5-pk-3';
+  const APP_VERSION = '2026-12-21-1-voice-36-qr-1-numpad-5-belt-1-radraft-3-phone-1-helpnp-1-newbill-2-help-5-pk-4';
   // [ใหม่ 2026-10-16 ตามที่ขอ] คำที่ช่องติ๊ก "ใช้ช่างหน้าร้าน" เติมลงหมายเหตุกางเกง · หมายเหตุมีคำนี้ + สาขาที่ซื้อ KK + กางเกง = ใบสรุปของชิ้นนั้นเป็น 4×6 นิ้ว (shouldUseReceipt4x6)
   const SHOP_TAILOR_WORD='ใช้ช่างหน้าร้าน';
 
@@ -7038,15 +7039,26 @@
     return 'tie'; // Accessory อื่นๆ และประเภทอื่นที่ไม่เข้าเงื่อนไขข้างบน ใช้ไอคอนเนคไทแทน
   }
   // กรองตาม "วันที่นัดรับ" (ช่วง จาก-ถึง) — o.dates.pickup เก็บเป็น "YYYY-MM-DD" มาจาก Lark อยู่แล้ว เทียบสตริงตรงๆ ได้เลย
+  // [pk-4] วันนัดรับรายชิ้น — ชิ้นที่นำกลับมาแก้ = วันนัดของครั้งล่าสุดของชิ้นนั้น · ชิ้นอื่น = วันนัดรับเดิมของบิล
+  function pieceKey(pid){ return String(pid||'').replace(/\D/g,''); }
+  function raPickupByPiece(o){
+    const m={};
+    (Array.isArray(o.raBills)?o.raBills:[]).filter(r=>r&&r.pickup&&+r.round>=2&&pieceKey(r.pid)).sort((a,b)=>(+a.round)-(+b.round))
+      .forEach(r=>{ m[pieceKey(r.pid)]=String(r.pickup).slice(0,10); });
+    return m;
+  }
+  function pickupDatesOf(o){
+    const base=String(o.dates?.pickup||'').trim(), ra=raPickupByPiece(o), keys=Object.keys(ra);
+    if(!keys.length) return base?[base]:[];
+    const codes=(String(o.productCode||'').match(/P#\s*\d+/g)||[]).map(pieceKey);
+    const out=keys.map(k=>ra[k]);
+    // ยังมีชิ้นที่ไม่ได้นำกลับมาแก้ (หรือชิ้นที่ยังไม่มี P#) = วันนัดเดิมของบิลยังใช้อยู่
+    if(!codes.length || codes.some(c=>!ra[c]) || (Array.isArray(o.skuDetails)?o.skuDetails.length:0)>codes.length) out.push(base);
+    return [...new Set(out.filter(Boolean))];
+  }
   function filterByPickupRange(orders, fromDate, toDate){
     if(!fromDate && !toDate) return orders;
-    return orders.filter(o=>{
-      const p=(o.dates?.pickup||'').trim();
-      if(!p) return false;
-      if(fromDate && p<fromDate) return false;
-      if(toDate && p>toDate) return false;
-      return true;
-    });
+    return orders.filter(o=>pickupDatesOf(o).some(p=>!(fromDate && p<fromDate) && !(toDate && p>toDate)));
   }
   // [ใหม่ตามที่ขอ] แยกออกมาเป็นฟังก์ชันกลาง ใช้ทั้งตอนสร้างแถว (ปุ่มแก้ไข) และตอนกรองรายการตาม "แก้ไขได้/แก้ไขไม่ได้" ในแท็บประวัติ กันตรรกะสองจุดเพี้ยนไม่ตรงกัน
   function orderIsEditable(o){ return !!(o._fromLark && !extractCode(o.orderCode) && !extractCode(o.productCode)); }
@@ -7227,6 +7239,8 @@
     const raLineFor=pid=>{ const k=String(pid||'').replace(/\D/g,''); if(!k) return ''; return raBills.filter(r=>String(r.pid||'').replace(/\D/g,'')===k).map(r=>{
       const pk=r.pickup?toThaiDateWithDay(String(r.pickup).slice(0,10)):'';
       return '<div class="hist-raline">↳ นำกลับมาแก้ครั้งที่ '+escapeHtml(String(r.round))+' · บิลใหม่ <b class="nb-hl">'+escapeHtml(r.bill)+'</b>'+(pk?' · นัดรับ '+escapeHtml(pk):'')+'</div>'; }).join(''); };
+    const raPieceDates=raPickupByPiece(o), pieceDatesDiffer=pickupDatesOf(o).length>1;   // [pk-4]
+    const pieceDateHtml=pid=>{ if(!pieceDatesDiffer) return ''; const d=raPieceDates[pieceKey(pid)]||String(o.dates?.pickup||'').trim(); return d?'<span class="hist-piece-date">นัดรับ '+escapeHtml(toThaiDateWithDay(d))+'</span>':''; };
     let skuBlock='';
     if(Array.isArray(o.skuDetails) && o.skuDetails.length){
       skuBlock = o.skuDetails.map((d,i)=>{
@@ -7247,6 +7261,7 @@
           // Product ID แยกเป็นรายชิ้นจริงไม่ได้ (ฝั่งประวัติรวม Accessory เป็นก้อนเดียวตามประเภท ไม่ใช่รายชิ้น) — โชว์ไว้แค่บรรทัดแรกกันซ้ำ
           return '<div class="hist-skuline"><span class="hist-sku">'+escapeHtml(skuText)+'</span>'
             + (li===0 && pid ? '<span class="'+pidClass+'">'+escapeHtml(pid)+'</span>'+pidIconHtml : '')
+            + (li===0 ? pieceDateHtml(pid) : '')   // [pk-4] วันนัดของชิ้นนี้
             + '</div>'
             ;   // [newbill-1] แถบใต้ชิ้น (raLineFor) — [pk-2 ผู้ใช้สั่งเอาออก 2026-12-17] วันนัดใหม่ย้ายไปป้ายนัดรับมุมขวาบนแล้ว
         }).join('');
