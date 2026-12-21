@@ -33,8 +33,12 @@
       else if(url.indexOf('/draft-delete')>=0&&String(bd.id||'').indexOf('ra:')===0){ var had=db[bd.id]?1:0; delete db[bd.id]; localStorage.setItem(DK,JSON.stringify(db)); return J({success:true,deleted:had}); }
     }catch(e){} }
     /* [newbill-1] บิลตัวอย่างในรายการที่นัดรับ (มีงานนำกลับมาแก้ครั้งที่ 2) + กดบันทึกฟอร์มนำกลับมาแก้ของ P# 999999 ได้ (จำลอง · ไม่บันทึกจริง) */
-    if(url.indexOf('/list-orders')>=0||url.indexOf('/find-by-pnum')>=0){ var pb=decodeURIComponent((url.split(/[?&](?:pickupBranch|branch)=/)[1]||'WG').split('&')[0])||'WG', dd=function(k){ var x=new Date(Date.now()+k*864e5+7*36e5); return x.toISOString().slice(0,10); };
-      return J({success:true,orders:[{id:'recDEMO1',orderNo:'RD26112401',branch:pb,isDraft:false,customer:{firstname:'ลูกค้า',lastname:'ตัวอย่าง',nickname:'',phone:'0812345678'},staffTake:'Demo Sales',payStatus:'ชำระแล้ว',debtAmount:'',productItems:[{type:'เสื้อสูท (สำเร็จรูป)'},{type:'กางเกง (สำเร็จรูป)'}],productType:'เสื้อสูท (สำเร็จรูป), กางเกง (สำเร็จรูป)',productDetail:'',measureAdjustments:[],hasAdjustableType:true,skuDetails:[{type:'เสื้อสูท (สำเร็จรูป)',sku:'UH360-1-J',size:'54'},{type:'กางเกง (สำเร็จรูป)',sku:'JP2-12-P',size:'33'}],orderCode:'O# 196061',productCode:'P# 999999, P# 999998',dates:{pickup:dd(2),pickupTime:'',created:dd(-23),createdTime:'14:05'},pickupBranch:pb,urgent:false,urgentApprover:'',editHistory:[],cancelled:false,note:'',noteBy:'',_fromLark:true,raBills:(function(){ try{ var x=JSON.parse(localStorage.getItem('nb_demo_saved')||'null'); return x?[{round:2,bill:x.bill,pid:'P# 999999',pickup:x.pickup||dd(2)}]:[]; }catch(e){ return []; } })()}]}); }
+    if(url.indexOf('/list-orders')>=0||url.indexOf('/find-by-pnum')>=0){ var PD=(function(){ try{ return JSON.parse(localStorage.getItem('pay_demo')||'null'); }catch(e){ return null; } })(), pb=decodeURIComponent((url.split(/[?&](?:pickupBranch|branch)=/)[1]||'WG').split('&')[0])||'WG', dd=function(k){ var x=new Date(Date.now()+k*864e5+7*36e5); return x.toISOString().slice(0,10); };
+      return J({success:true,orders:[{id:'recDEMO1',orderNo:'RD26112401',branch:pb,isDraft:false,customer:{firstname:'ลูกค้า',lastname:'ตัวอย่าง',nickname:'',phone:'0812345678'},staffTake:'Demo Sales',payStatus:(PD?'จ่ายเงินแล้ว':'ค้างชำระ'),debtAmount:(PD?'':'1500'),paidAt:(PD?PD.at:''),paidBy:(PD?PD.by:''),paidAmount:(PD?'1500':''),productItems:[{type:'เสื้อสูท (สำเร็จรูป)'},{type:'กางเกง (สำเร็จรูป)'}],productType:'เสื้อสูท (สำเร็จรูป), กางเกง (สำเร็จรูป)',productDetail:'',measureAdjustments:[],hasAdjustableType:true,skuDetails:[{type:'เสื้อสูท (สำเร็จรูป)',sku:'UH360-1-J',size:'54'},{type:'กางเกง (สำเร็จรูป)',sku:'JP2-12-P',size:'33'}],orderCode:'O# 196061',productCode:'P# 999999, P# 999998',dates:{pickup:dd(2),pickupTime:'',created:dd(-23),createdTime:'14:05'},pickupBranch:pb,urgent:false,urgentApprover:'',editHistory:(PD?PD.line.split('\n').map(function(t){ return t.trim(); }).filter(Boolean):[]),cancelled:false,note:'',noteBy:'',_fromLark:true,raBills:(function(){ try{ var x=JSON.parse(localStorage.getItem('nb_demo_saved')||'null'); return x?[{round:2,bill:x.bill,pid:'P# 999999',pickup:x.pickup||dd(2)}]:[]; }catch(e){ return []; } })()}]}); }
+    if(url.indexOf('/list-staff')>=0) return J({success:true,staff:[{name:'Demo Sales'},{name:'Demo Cashier'}]});   // [paid-1] รายชื่อตัวอย่าง (ไม่ใช่พนักงานจริง) ให้เลือกชื่อในป็อปอัปได้
+    /* [paid-1] ปุ่มลูกค้าชำระแล้ว — จำในเครื่อง ไม่ส่งไป Lark/Salesforce/บอท · ล้างด้วย localStorage pay_demo */
+    if(url.indexOf('/mark-paid')>=0){ var pbd={}; try{ pbd=JSON.parse(init.body||'{}'); }catch(e){} var t=new Date(Date.now()+7*36e5).toISOString(), at=t.slice(0,10)+' '+t.slice(11,16), by=String(pbd.staff||'')+(pbd.branch&&!String(pbd.staff||'').toUpperCase().endsWith(' '+pbd.branch)?' '+pbd.branch:''), line='แก้ไขโดย '+by+' เมื่อ '+at+'\n  • สถานะการชำระเงิน: ค้างชำระ 1500 บาท → จ่ายเงินแล้ว (ลูกค้าชำระยอดค้างแล้ว)';
+      try{ localStorage.setItem('pay_demo',JSON.stringify({at:at,by:by,line:line})); }catch(e){} return J({success:true,payStatus:'จ่ายเงินแล้ว',paidAt:at,paidBy:by,paidAmount:'1500',historyLine:line,sfNote:'demo',notify:'demo'}); }
     if(url.indexOf('/repeat-alteration-submit')>=0){ var sb={}; try{ sb=JSON.parse(init.body||'{}'); }catch(e){} try{ localStorage.setItem('nb_demo_saved',JSON.stringify({bill:'RD26121701',pickup:sb.pickupDate||''})); }catch(e){} return J({success:true,billNoNew:'RD26121701',larkRecordId:'recDEMO1',round:2,detail:sb.detail||'',inspector:sb.inspector||'Demo Inspector',pickupDate:sb.pickupDate||''}); }
     if(/\/repeat-alteration-(receipt|photo)|\/attach-product-file/.test(url)) return J({success:true,ok:true});
     if(init&&init.method&&init.method!=='GET') return J({success:false,code:'main_test',error:'หน้าทดสอบ — ไม่บันทึกข้อมูลจริง'});
@@ -1495,6 +1499,15 @@
   .hist-pay.unpaid{color:var(--red,#b5573b)}
   /* [ใหม่ตามที่ขอ] แบนเนอร์แดงคาดบิลค้างชำระ — ต่างจาก .hist-pay (ตัวหนังสือเล็กสีเขียวเรียบๆ) ตรงนี้ต้องเด่นชัดจนสะดุดตาทันที เพราะเป็นเรื่องเงิน */
   .hist-debt-banner{background:var(--red,#b5573b);color:#fff;font-weight:700;font-size:13px;text-align:center;padding:6px 10px;border-radius:8px;margin:6px 0}
+  /* [paid-1] ปุ่ม "ลูกค้าชำระแล้ว" บนแถบแดง + บรรทัดวันที่ชำระใต้ "จ่ายเงินแล้ว" + ป็อปอัปยืนยัน */
+  .hist-debt-banner.has-paybtn{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:left}
+  .hist-paid-btn{border:none;background:#fff;color:var(--red,#b5573b);font-family:'Prompt',sans-serif;font-weight:600;font-size:13px;border-radius:999px;padding:3px 12px;cursor:pointer;white-space:nowrap}
+  .hist-paywrap{display:flex;flex-direction:column;gap:2px}
+  .hist-paid-at{font-size:12px;color:var(--green,#5c7f4f);line-height:1.5}
+  .paidcard .paid-info{font-size:14px;color:var(--t2);line-height:1.6;margin:0 0 4px}
+  .paidcard .paid-info b{color:var(--ink)}
+  .paidcard .paid-sub{font-size:12.5px;color:var(--t3);line-height:1.6;margin:0 0 4px}
+  .paidcard .submit{background:var(--green,#5c7f4f)}
   /* [แก้ตามที่ขอ] "วันที่ทำรายการ" ย้ายมาอยู่บรรทัดเดียวกับ "สถานะการชำระเงิน" ฝั่งขวา */
   .hist-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .hist-branch-tag{font-family:'Prompt',sans-serif;font-weight:600;font-size:13px;color:var(--goldink);background:rgba(201,162,75,.14);border-radius:999px;padding:3px 11px;margin-left:auto;margin-right:10px}
@@ -2152,7 +2165,7 @@
     });
   }
   /* [2026-10-22-5 ตามที่ขอ] บัญชีอ่านอย่างเดียว — เส้นทางเดียวกับที่ Worker sh3 ปฏิเสธ (AUTH_RO_BLOCK) · GET ผ่านเสมอ */
-  var RO_PATHS={'/create-order':1,'/update-order':1,'/cancel-order':1,'/update-note':1,'/queue-reprint':1,'/mark-reprint-queue':1,'/attach-summary-image':1,'/attach-product-file':1,
+  var RO_PATHS={'/create-order':1,'/update-order':1,'/cancel-order':1,'/update-note':1,'/mark-paid':1,'/queue-reprint':1,'/mark-reprint-queue':1,'/attach-summary-image':1,'/attach-product-file':1,
     '/repeat-alteration-submit':1,'/repeat-alteration-defect':1,'/repeat-alteration-receipt':1,'/repeat-alteration-photo':1,'/draft-save':1,'/draft-delete':1,'/print-control':1,'/confirm-order':1,'/repeat-alteration-confirm':1};
   var RO_MSG='บัญชีนี้อ่านอย่างเดียว — แก้ไขหรือบันทึกไม่ได้';
   function roBlocked(path,input,init){
@@ -6212,6 +6225,26 @@
     </div>
   </div>
 </div>
+<!-- [paid-1] ป็อปอัปยืนยัน "ลูกค้าชำระแล้ว" — ชื่อพนักงานที่รับเงินต้องเลือกจากรายชื่อ -->
+<div class="infopop" id="paidPop">
+  <div class="infocard notecard paidcard" role="dialog" aria-labelledby="paidPopTitle">
+    <h4 id="paidPopTitle">ลูกค้าชำระแล้วใช่ไหม?</h4>
+    <div class="paid-info" id="paidPopInfo"></div>
+    <div class="paid-sub">กดยืนยันแล้ว แถบค้างชำระจะหายไป บิลเปลี่ยนเป็น "จ่ายเงินแล้ว" พร้อมบันทึกวันเวลาและชื่อคนรับเงิน · แก้หมายเหตุใน Salesforce และแจ้งเตือนสาขากับหลังบ้านในบอท</div>
+    <div class="note-editor-row">
+      <span class="k">ชื่อพนักงานที่รับเงิน <span class="req">*</span></span>
+      <div class="hdrsearch-wrap"><div class="hdrsearch">
+        <input class="hdrsel-input" id="paidPopEditor" placeholder="พิมพ์ชื่อแล้วเลือกจากรายชื่อ" autocomplete="off">
+        <div class="suggest hdr-suggest" id="paidPopEditorSuggest"></div>
+      </div></div>
+    </div>
+    <div class="note-pop-msg" id="paidPopMsg"></div>
+    <div class="confirm-actions">
+      <button type="button" class="back" id="paidPopCancel">ยกเลิก</button>
+      <button type="button" class="submit" id="paidPopSave" disabled>ยืนยัน ชำระแล้ว</button>
+    </div>
+  </div>
+</div>
 <!-- [ใหม่ 2026-10-06 ตามที่ขอ] index3 — แถบผู้ใช้ท้ายหน้า: "เข้าสู่ระบบด้วย Lark: ชื่อ" + ออกจากระบบ (สคริปต์ส่วนหัวเติมชื่อ/โน้ต แล้วเอา hidden ออก) -->
 <div id="authBar" hidden>
   <span class="ab-dot" aria-hidden="true"></span>
@@ -6257,7 +6290,7 @@
   // [ใหม่ตามที่ขอ] เลขเวอร์ชันของหน้านี้ — ต้องเปลี่ยนทุกครั้งที่ deploy ใหม่ (รูปแบบ YYYY-MM-DD-ครั้งที่ในวันนั้น)
   // ระบบจะดึงไฟล์ index.html จากเซิร์ฟเวอร์มาเทียบเลขนี้ทุก 2 ชม. + ทุกครั้งที่พนักงานสลับกลับมาที่แท็บ ถ้าไม่ตรง = เด้งแถบเตือนให้รีเฟรช
   // (แก้ปัญหาที่พนักงานเปิดแท็บค้างไว้หลายวัน รันโค้ดเวอร์ชันเก่าโดยไม่รู้ตัว หลัง deploy)
-  const APP_VERSION = '2026-12-21-2-voice-36-qr-1-numpad-5-belt-1-radraft-3-phone-1-helpnp-1-newbill-2-help-5-pk-4';
+  const APP_VERSION = '2026-12-21-2-voice-36-qr-1-numpad-5-belt-1-radraft-3-phone-1-helpnp-1-newbill-2-help-5-pk-4-paid-1';
   // [ใหม่ 2026-10-16 ตามที่ขอ] คำที่ช่องติ๊ก "ใช้ช่างหน้าร้าน" เติมลงหมายเหตุกางเกง · หมายเหตุมีคำนี้ + สาขาที่ซื้อ KK + กางเกง = ใบสรุปของชิ้นนั้นเป็น 4×6 นิ้ว (shouldUseReceipt4x6)
   const SHOP_TAILOR_WORD='ใช้ช่างหน้าร้าน';
 
@@ -7078,6 +7111,11 @@
   // ── [2026-10-21-8 ตามที่ขอ] NOTE ระดับบิล ─────────────────────────────────────────
   // คอลัมน์ Lark "NOTE แก้ล่าสุดโดย" เก็บเป็น "<เขียนโดย|แก้ล่าสุดโดย> <ชื่อ> · YYYY-MM-DD HH:mm" (เวลาไทย · Worker เขียน) → แสดงเป็น "… · 21 ต.ค. 14:30"
   const NOTE_TH_MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  // [paid-1] "2026-12-21 14:05" → "21 ธ.ค. 69 14:05" · ยอดเงิน "1500" → "1,500"
+  function paidStampText(v){ const m=/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(String(v||'')); if(!m) return String(v||'');
+    return parseInt(m[3],10)+' '+(NOTE_TH_MON[parseInt(m[2],10)-1]||m[2])+' '+String((parseInt(m[1],10)+543)%100).padStart(2,'0')+(m[4]?' '+m[4]+':'+m[5]:''); }
+  function paidAmtText(v){ const t=String(v||'').trim(); return /^\d+(\.\d+)?$/.test(t) ? Number(t).toLocaleString('en-US') : t; }
+  function paidLineText(o){ const amt=paidAmtText(o.paidAmount); return 'ชำระยอดค้าง'+(amt?' '+amt+' บาท':'')+' เมื่อ '+paidStampText(o.paidAt)+(o.paidBy?' · '+o.paidBy:''); }
   function noteStampText(ymd, hm){
     const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd||'')); if(!m) return '';
     return parseInt(m[3],10)+' '+(NOTE_TH_MON[parseInt(m[2],10)-1]||m[2])+(hm?' '+hm:'');
@@ -7272,11 +7310,14 @@
     const payIcon = payIsUnpaid
       ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>'
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9"/></svg>';
-    const payBlock = o.payStatus ? '<div class="hist-pay'+(payIsUnpaid?' unpaid':'')+'">'+payIcon+escapeHtml(o.payStatus)+'</div>' : '';
+    const payBlock0 = o.payStatus ? '<div class="hist-pay'+(payIsUnpaid?' unpaid':'')+'">'+payIcon+escapeHtml(o.payStatus)+'</div>' : '';
+    const paidAtText = (!payIsUnpaid && o.paidAt) ? paidLineText(o) : '';   // [paid-1] วันเวลาที่ลูกค้าชำระยอดค้าง (คอลัมน์ใหม่ใน Lark)
+    const payBlock = paidAtText ? '<div class="hist-paywrap">'+payBlock0+'<div class="hist-paid-at">'+escapeHtml(paidAtText)+'</div></div>' : payBlock0;
     // [ใหม่ตามที่ขอ] แบนเนอร์แดงเตือนบิลค้างชำระ คาดขวางบิลให้เห็นชัด — โชว์เฉพาะบิลที่สถานะเป็น "ค้างชำระ" เท่านั้น (จ่ายแล้ว/สถานะอื่นไม่ขึ้น)
     const debtAmt = String(o.debtAmount||'').trim();
     const debtBanner = /ค้างชำระ/.test(o.payStatus||'')
-      ? '<div class="hist-debt-banner">⚠ ค้างชำระ'+(debtAmt?' '+escapeHtml(debtAmt)+' บาท':'')+'</div>'
+      ? (o.cancelled ? '<div class="hist-debt-banner">⚠ ค้างชำระ'+(debtAmt?' '+escapeHtml(debtAmt)+' บาท':'')+'</div>'
+        : '<div class="hist-debt-banner has-paybtn"><span>⚠ ค้างชำระ'+(debtAmt?' '+escapeHtml(debtAmt)+' บาท':'')+'</span><button type="button" class="hist-paid-btn" data-id="'+escapeHtml(String(o.id||''))+'">ลูกค้าชำระแล้ว</button></div>')   // [paid-1]
       : '';
     // ประวัติการแก้ไข — ถ้ามีคนเคยแก้บิลนี้ โชว์รายการว่าใครแก้เมื่อไหร่บ้าง (ใหม่สุดอยู่ล่างสุดตามลำดับที่บันทึกจริง)
     const editHistoryBlock = (Array.isArray(o.editHistory) && o.editHistory.length)
@@ -10128,6 +10169,80 @@
     document.getElementById('notePopCancel').addEventListener('click', closeNoteEditor);
     notePopSave.addEventListener('click', saveNoteEditor);
   }
+  // ── [paid-1] ลูกค้าชำระยอดค้างแล้ว — POST /mark-paid {recordId, billNo, staff, branch}
+  //   Worker: Lark สถานะการชำระเงิน = จ่ายเงินแล้ว · ล้างยอดค้าง · คอลัมน์วันเวลา/ผู้รับชำระ · บรรทัดใน ประวัติการแก้ไข · หมายเหตุ Salesforce · การ์ดบอทหาสาขา+bd
+  //   Worker รุ่นเก่ายังไม่มี /mark-paid (404) = แจ้งให้อัปเดต Worker ก่อน ไม่เปลี่ยนการ์ด
+  const paidPop=document.getElementById('paidPop'), paidPopEditor=document.getElementById('paidPopEditor'), paidPopSug=document.getElementById('paidPopEditorSuggest');
+  const paidPopSave=document.getElementById('paidPopSave'), paidPopMsg=document.getElementById('paidPopMsg'), paidPopInfo=document.getElementById('paidPopInfo');
+  let _paidId=null, _paidBusy=false;
+  const paidEditorValid=()=>noteStaffList().includes(String(paidPopEditor&&paidPopEditor.value||'').trim());
+  function paidSetMsg(t, isErr){ if(paidPopMsg){ paidPopMsg.textContent=t||''; paidPopMsg.classList.toggle('err', !!isErr); } }
+  function paidRefreshSave(){ if(paidPopSave) paidPopSave.disabled=_paidBusy || !paidEditorValid(); }
+  function paidShowSug(q){
+    if(!paidPopSug) return;
+    q=String(q||'').trim().toLowerCase();
+    const hits=(q ? noteStaffList().filter(n=>n.toLowerCase().includes(q)) : noteStaffList()).slice(0,8);
+    if(!hits.length){ paidPopSug.innerHTML=''; paidPopSug.classList.remove('show'); return; }
+    paidPopSug.innerHTML=hits.map(n=>{ const i=q?n.toLowerCase().indexOf(q):-1;
+      const label=i>=0 ? escapeHtml(n.slice(0,i))+'<b>'+escapeHtml(n.slice(i,i+q.length))+'</b>'+escapeHtml(n.slice(i+q.length)) : escapeHtml(n);
+      return '<div class="s" data-name="'+escapeHtml(n)+'">'+label+'</div>'; }).join('');
+    paidPopSug.classList.add('show');
+  }
+  function openPaidConfirm(recId){
+    const o=findHistOrder(recId);
+    if(!o || !paidPop) return;
+    _paidId=recId; _paidBusy=false;
+    const amt=paidAmtText(o.debtAmount);
+    paidPopInfo.innerHTML='บิล <b>'+escapeHtml(o.orderNo||'-')+'</b>'+(amt?' · ค้างชำระ <b>'+escapeHtml(amt)+' บาท</b>':'')+'<br>ลูกค้า '+escapeHtml([o.customer&&o.customer.firstname,o.customer&&o.customer.lastname].filter(Boolean).join(' ')||'-');
+    paidPopEditor.value=''; paidPopEditor.classList.remove('err');
+    if(paidPopSug){ paidPopSug.innerHTML=''; paidPopSug.classList.remove('show'); }
+    paidSetMsg(noteStaffList().length ? '' : 'ยังโหลดรายชื่อพนักงานไม่ได้ — ปิดแล้วลองใหม่อีกครั้ง', !noteStaffList().length);
+    paidPopSave.textContent='ยืนยัน ชำระแล้ว';
+    paidRefreshSave();
+    paidPop.classList.add('show');
+    setTimeout(()=>{ try{ paidPopEditor.focus(); }catch(e){} }, 30);
+  }
+  function closePaidConfirm(){ if(_paidBusy) return; paidPop.classList.remove('show'); _paidId=null; if(paidPopSug) paidPopSug.classList.remove('show'); }
+  function applyPaidToCards(recId, j){
+    const upd=x=>{ if(!x || x.id!==recId) return; x.payStatus=j.payStatus||'จ่ายเงินแล้ว'; x.debtAmount=''; x.paidAt=j.paidAt||''; x.paidBy=j.paidBy||''; x.paidAmount=j.paidAmount||'';
+      if(j.historyLine){ x.editHistory=(Array.isArray(x.editHistory)?x.editHistory:[]).concat(String(j.historyLine).split('\n').map(t=>t.trim()).filter(Boolean)); } };
+    [_histOrders, _pickupOrders].forEach(list=>{ (list||[]).forEach(upd); });
+    const c=_autoNoteCache[String((findHistOrder(recId)||{}).pickupBranch||'').trim()];
+    if(c && c.orders) c.orders.forEach(upd);
+    rerenderHistRows(x=>x.id===recId);
+  }
+  async function savePaidConfirm(){
+    if(_paidBusy || !_paidId) return;
+    const staff=String(paidPopEditor.value||'').trim();
+    if(!paidEditorValid()){ paidSetMsg('กรุณาเลือกชื่อพนักงานที่รับเงินจากรายชื่อ', true); try{ paidPopEditor.focus(); }catch(e){} return; }
+    const recId=_paidId, o=findHistOrder(recId)||{};
+    const branch=String((document.getElementById('branchTop')||{}).value||'').trim();
+    _paidBusy=true; paidRefreshSave(); paidPopSave.textContent='กำลังบันทึก…'; paidSetMsg('');
+    try{
+      const res=await fetch(WORKER+'/mark-paid', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ recordId:recId, billNo:o.orderNo||'', staff, branch }) });
+      let j=null; try{ j=await res.json(); }catch(e){ j=null; }
+      if(!j && res.status===404) throw new Error('ระบบหลังบ้าน (Worker) ยังไม่รองรับปุ่มนี้ — ต้องอัปเดต Worker ก่อน');
+      if(!j || !j.success) throw new Error((j && j.error) || ('HTTP '+res.status));
+      _paidBusy=false;
+      applyPaidToCards(recId, j);
+      closePaidConfirm();
+    }catch(e){
+      _paidBusy=false;
+      paidPopSave.textContent='ยืนยัน ชำระแล้ว';
+      paidSetMsg('บันทึกไม่สำเร็จ: '+(e && e.message || e), true);
+      paidRefreshSave();
+    }
+  }
+  if(paidPop){
+    paidPopEditor.addEventListener('input', ()=>{ paidShowSug(paidPopEditor.value); paidSetMsg(''); paidRefreshSave(); });
+    paidPopEditor.addEventListener('focus', ()=>{ paidShowSug(paidPopEditor.value); });
+    paidPopEditor.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); const first=paidPopSug&&paidPopSug.querySelector('.s'); if(first && !paidEditorValid()){ paidPopEditor.value=first.dataset.name; paidPopSug.classList.remove('show'); paidRefreshSave(); } } });
+    paidPopSug.addEventListener('mousedown', e=>e.preventDefault());
+    paidPopSug.addEventListener('click', e=>{ const el=e.target.closest('.s'); if(!el) return; paidPopEditor.value=el.dataset.name; paidPopSug.classList.remove('show'); paidSetMsg(''); paidRefreshSave(); });
+    paidPop.addEventListener('click', e=>{ if(e.target===paidPop) closePaidConfirm(); else if(!e.target.closest('.note-editor-row')) paidPopSug.classList.remove('show'); });
+    document.getElementById('paidPopCancel').addEventListener('click', closePaidConfirm);
+    paidPopSave.addEventListener('click', savePaidConfirm);
+  }
   // ── ดึงค่าวัดตัวล่าสุดจาก Salesforce (เผื่อพนักงานไปแก้ตรงๆ ใน Salesforce ทีหลัง) มาสร้างใบสรุปใหม่ ──
   // ขอบเขต: ดึงเฉพาะค่าวัดตัว/SKU/ไซซ์สดใหม่จาก Salesforce — ข้อมูลลูกค้า/สถานะจ่ายเงิน/วันนัดรับ ยังใช้ของเดิมจาก Lark Base (แทบไม่เคยถูกแก้ตรง Salesforce)
   // ใช้ร่วมกันทั้งปุ่ม "ดึงข้อมูลล่าสุด + พิมพ์ใบสรุปใหม่" รายบิลในหน้าประวัติ และปุ่ม "ปริ้นใบสรุปย้อนหลัง" (ทำทีละหลายบิลตามช่วงวันที่)
@@ -10323,6 +10438,8 @@
     if(redrawBtn){ e.stopPropagation(); showReceiptsForUnconfirmed(redrawBtn.dataset.id); return; }
     const noteBtn=e.target.closest('.hist-note-btn');
     if(noteBtn){ e.stopPropagation(); openNoteEditor(noteBtn.dataset.id); return; } // [2026-10-21-8] แก้/เพิ่ม NOTE
+    const paidBtn=e.target.closest('.hist-paid-btn');
+    if(paidBtn){ e.stopPropagation(); openPaidConfirm(paidBtn.dataset.id); return; } // [paid-1] ลูกค้าชำระแล้ว
     const resyncBtn=e.target.closest('.hist-resync-btn');
     if(resyncBtn){ e.stopPropagation(); resyncAndReprint(resyncBtn.dataset.id); return; }
     const editBtn=e.target.closest('.hist-edit-btn');
